@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>车险承保分析器 · 月度版（含周）</title>
+<style>
+:root{--navy:#1F3864;--navy2:#2B4C82;--gold:#C8A24A;--bg:#F4F6F9;--card:#FFFFFF;
+--line:#E3E7ED;--text:#20242C;--muted:#6B7280;--ok:#1E8E5A;--warn:#B26A00;--err:#C0392B;--soft:#EEF2F8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC","Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.65}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px 60px}
+header{background:linear-gradient(100deg,#1F3864 0%,#2B4C82 100%);color:#fff;padding:26px 0 30px;box-shadow:0 2px 12px rgba(31,56,100,.18)}
+header .wrap{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:23px}
+header h1{font-size:21px;margin:0;font-weight:700;letter-spacing:.5px}
+header .sub{font-size:12.5px;color:rgba(255,255,255,.75);margin-top:3px}
+.btn{border:none;border-radius:7px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s}
+.btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.btn-ghost:hover{background:rgba(255,255,255,.24)}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy2)}
+.btn-gold{background:var(--gold);color:#fff}
+.btn-gold:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px 24px;margin-top:20px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.card h3{font-size:15px;margin:0 0 16px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.card h3 .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;align-items:center;justify-content:center}
+.drop{border:2px dashed #C7D2E2;border-radius:9px;padding:30px 20px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s;background:#FAFCFF}
+.drop:hover,.drop.over{border-color:var(--navy);background:#EFF5FF;color:var(--navy)}
+.drop .ic{font-size:34px;margin-bottom:8px}
+.drop b{color:var(--navy)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:12.5px;color:var(--navy);font-weight:600}
+.chip .x{cursor:pointer;color:var(--muted);font-weight:700}
+.hint{font-size:12.5px;color:var(--muted)}
+.notes{background:#FFF9EC;border:1px solid #F0DFB8;border-radius:7px;padding:11px 14px;font-size:12.5px;color:#7A5B12;margin-top:12px}
+.err{background:#FDECEA;border:1px solid #F3C4BE;color:#96281B;border-radius:7px;padding:11px 14px;font-size:12.5px;margin-top:12px;white-space:pre-wrap;display:none}
+.ok-banner{background:#E9F7EF;border:1px solid #BFE6CF;color:#176B45;border-radius:7px;padding:11px 14px;font-size:13px;margin-top:12px;display:none}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:4px 0 8px}
+.kpi{background:var(--soft);border-left:3px solid var(--navy);border-radius:5px;padding:13px 14px}
+.kpi .v{font-size:21px;font-weight:700;color:var(--navy);line-height:1.2}
+.kpi .v.gold{color:var(--gold)}.kpi .v.ok{color:var(--ok)}
+.kpi .l{font-size:11.5px;color:var(--muted);margin-top:5px}
+.result{display:none}
+.hl{background:#FAFCFF;border:1px solid var(--line);border-radius:7px;padding:14px 18px;margin-top:14px}
+.hl ul{margin:0;padding-left:18px}.hl li{margin-bottom:7px;font-size:13px}
+.dl{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.route{background:#F0F5FC;border:1px solid #D8E3F2;border-radius:7px;padding:12px 15px;font-size:12.5px;color:#3C4E68;margin-top:14px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:26px 0 0}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}header h1{font-size:18px}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><div class="logo">📊</div><div>
+    <h1 id="appTitle">车险承保理赔分析器 · v4.0（双报告）</h1>
+    <div class="sub">承保 + 理赔双报告 ｜ 统一口径 · 多维诊断 · 自包含可视化 ｜ 单机离线，数据不离开本机</div>
+  </div></div>
+  <button class="btn btn-ghost" id="btnExit">退出程序</button>
+</div></header>
+
+<div class="wrap">
+  <div class="card">
+    <h3><span class="n">1</span>导入承保 + 理赔 Excel</h3>
+    <div class="drop" id="drop">
+      <div class="ic">📁</div>
+      <div>点击选择文件（<b>可按住 Ctrl 多选</b>），或拖拽到此处</div>
+      <div class="hint" style="margin-top:6px">建议一次选中：主表「承保情况统计」＋ <b style="color:#B8860B">平台运行（理赔必需）</b> ＋ 最新周承保统计 ＋ 燃油家用车 ＋ 分车型解压件。程序自动识别：<b>承保表 → 承保报告</b>，<b style="color:#B8860B">平台运行表 → 理赔专项报告</b>，一次出两套。只传承保表则只出承保报告。</div>
+    </div>
+    <input type="file" id="file" accept=".xlsx,.xlsm,.xls" multiple style="display:none">
+    <div class="row">
+      <span class="chip" id="fileChip" style="display:none"><span id="fileName"></span><span class="x" id="fileClear">×</span></span>
+      <button class="btn btn-primary" id="btnRun" disabled>开始分析并生成报告</button>
+      <button class="btn" id="btnSample">载入内置样例</button>
+    </div>
+    <div class="notes">说明：程序按工作表结构自动识别 <b>周版 / 月版</b>（月版自动去掉周维度），不依赖文件名；报告期从「统计区间」表读取。仅传月报主表即可生成核心章节；<b>同时选中最新周统计表</b>会额外生成「最新周 × 上月月报」跨期趋势对比（年累计两时点对齐、判断趋势），配套文件齐全时再生成平台运营、渠道结构、燃油家用车、分车型 4 章。分车型 rar 分卷包请先解压成 xlsx 再一起选中。</div>
+    <div class="err" id="errBox"></div>
+  </div>
+
+  <div class="card result" id="resultCard">
+    <h3><span class="n">2</span>分析结果 <span class="hint" id="jobMeta" style="font-weight:400"></span></h3>
+    <div class="grid">
+      <div class="kpi"><div class="v" id="kCompany">—</div><div class="l">参与主体（家）</div></div>
+      <div class="kpi"><div class="v" id="kCity">—</div><div class="l">覆盖地市</div></div>
+      <div class="kpi"><div class="v gold" id="kShare">—</div><div class="l">我司年份额</div></div>
+      <div class="kpi"><div class="v gold" id="kPrem">—</div><div class="l">我司年保费（亿）</div></div>
+      <div class="kpi"><div class="v ok" id="kMeNe">—</div><div class="l">我司新能源占比（当期）</div></div>
+      <div class="kpi"><div class="v ok" id="kMktNe">—</div><div class="l">市场新能源占比（当期）</div></div>
+      <div class="kpi"><div class="v" id="kTotal">—</div><div class="l">全省年累计签单（亿）</div></div>
+    </div>
+    <div class="hl"><b>核心结论</b><ul id="hlList"></ul></div>
+    <div class="route" id="companionInfo" style="display:none"></div>
+    <div class="dl">
+      <button class="btn btn-gold" id="btnView">在线查看可视化报告</button>
+      <button class="btn btn-gold" id="btnViewMobile">在线看手机版（多标签）</button>
+      <button class="btn btn-primary" id="btnHtml">下载 HTML 报告</button>
+      <button class="btn btn-primary" id="btnMobile">下载手机版 HTML</button>
+      <button class="btn btn-primary" id="btnXlsx">下载 Excel 分析表</button>
+      <button class="btn btn-primary" id="btnZip">下载全部（ZIP）</button>
+    </div>
+
+    <div id="claimsCard" style="display:none;margin-top:18px;border-top:2px solid #B8860B;padding-top:16px">
+      <h3 style="color:#1F3864;font-size:16px;margin:0 0 10px">◆ 理赔专项报告</h3>
+      <div class="grid">
+        <div class="kpi"><div class="v gold" id="clOut">—</div><div class="l">综合出险率（我司 / 全省）</div></div>
+        <div class="kpi"><div class="v gold" id="clSimple">—</div><div class="l">简单赔付率（我司 / 全省）</div></div>
+        <div class="kpi"><div class="v ok" id="clEarned">—</div><div class="l">满期赔付率（我司 / 全省）</div></div>
+      </div>
+      <div class="dl">
+        <button class="btn btn-gold" id="btnClView">在线查看理赔报告</button>
+        <button class="btn btn-gold" id="btnClViewMobile">在线看理赔手机版</button>
+        <button class="btn btn-primary" id="btnClHtml">下载理赔 HTML</button>
+        <button class="btn btn-primary" id="btnClMobile">下载理赔手机版</button>
+        <button class="btn btn-primary" id="btnClXlsx">下载理赔明细 Excel</button>
+      </div>
+    </div>
+    <div class="route" id="claimsMissing" style="display:none">本次未生成理赔报告：请重新一次性选中「平台运行情况」表，即可同时出承保 + 理赔两套报告。</div>
+    <div class="route">报告已保存在程序目录 <b>output/web_runs/</b> 下；HTML 为自包含单文件，可直接用浏览器打开或微信发送。手机版为底部多标签布局、首页带总结建议，适合手机查看与转发。</div>
+  </div>
+
+  <footer>车险承保理赔分析器 · v4.0（承保 + 理赔双报告） ｜ 本地离线运行 · 无需数据库 · 报告全程在本机生成</footer>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var chosenFiles=[], curJob=null, busy=false;
+
+  function err(msg,trace){var e=$('errBox');e.style.display='block';e.textContent=msg+(trace?'\n'+trace:'');}
+  function clearErr(){$('errBox').style.display='none';$('errBox').textContent='';}
+  function toList(fl){return Array.prototype.slice.call(fl||[]);}
+  function setFiles(list){
+    chosenFiles=list||[];
+    if(chosenFiles.length){
+      $('fileChip').style.display='inline-flex';
+      var names=chosenFiles.map(function(f){return f.name});
+      $('fileName').textContent=chosenFiles.length===1?names[0]:
+        (chosenFiles.length+' 个文件：'+names.slice(0,2).join('、')+(names.length>2?' …':''));
+    }else{$('fileChip').style.display='none';}
+    $('btnRun').disabled=!chosenFiles.length||busy;
+  }
+  function busyOn(btn,on,text){busy=on;btn.disabled=on;if(on){btn.innerHTML='<span class="spin"></span>分析中…';}else{btn.innerHTML=text||'开始分析并生成报告';}$('btnRun').disabled=on||!chosenFiles.length;$('btnSample').disabled=on;}
+
+  $('drop').addEventListener('click',function(){$('file').click()});
+  $('file').addEventListener('change',function(e){clearErr();setFiles(toList(e.target.files))});
+  $('fileClear').addEventListener('click',function(e){e.stopPropagation();$('file').value='';setFiles([])});
+  ['dragenter','dragover'].forEach(function(ev){$('drop').addEventListener(ev,function(e){e.preventDefault();$('drop').classList.add('over')})});
+  ['dragleave','drop'].forEach(function(ev){$('drop').addEventListener(ev,function(e){e.preventDefault();$('drop').classList.remove('over')})});
+  $('drop').addEventListener('drop',function(e){clearErr();setFiles(toList(e.dataTransfer.files))});
+
+  function showResult(job){
+    curJob=job;var s=job.summary;
+    $('kCompany').textContent=s.company_count;$('kCity').textContent=s.city_count;
+    $('kShare').textContent=(s.me_share_year!=null?s.me_share_year+'%':'—');
+    $('kPrem').textContent=(s.me_prem_year!=null?s.me_prem_year:'—');
+    $('kMeNe').textContent=(s.me_ne_share_week!=null?s.me_ne_share_week+'%':'—');
+    $('kMktNe').textContent=(s.mkt_ne_share_week!=null?s.mkt_ne_share_week+'%':'—');
+    $('kTotal').textContent=(s.total_year!=null?s.total_year:'—');
+    var c=job.companions||{};
+    $('jobMeta').textContent='· '+job.source+' · '+job.created+(c.version?(' · '+(c.version==='monthly'?'月度版':'周版')):'');
+    var ci=$('companionInfo');
+    if(c.version==='monthly'){
+      var ok=function(b){return b?'已加载':'未加载'};
+      ci.style.display='block';
+      ci.innerHTML='<b>配套数据识别</b>：主表 '+ (c.main||'—') +' ｜ 平台运营 '+ok(c.platform)+
+        ' ｜ 渠道结构 '+ok(c.channel)+' ｜ 燃油家用车 '+ok(c.fuel)+' ｜ 分车型 '+ok(c.cartype)+
+        ' ｜ <b>最新周趋势</b> '+(c.trend?('已生成'+(c.week?('（'+c.week+'）'):'')):'未生成，需一并选中最新周统计表')+
+        ((c.files&&c.files.length>1)?('（本次共上传 '+c.files.length+' 个文件）'):'')+
+        '。未加载的章节会在报告中标注「暂无配套数据」，可重新一次性多选全部文件再分析。';
+    }else{ci.style.display='none';}
+    var ul=$('hlList');ul.innerHTML='';(s.highlights||[]).forEach(function(h){var li=document.createElement('li');li.textContent=h;ul.appendChild(li)});
+    // 理赔区块
+    var cl=job.claims;
+    if(cl&&cl.available){
+      var sm=cl.summary||{};
+      $('clOut').textContent=(sm['出险率_我司']||'—')+' / '+(sm['出险率_全省']||'—');
+      $('clSimple').textContent=(sm['简单赔付率_我司']||'—')+' / '+(sm['简单赔付率_全省']||'—');
+      $('clEarned').textContent=(sm['满期赔付率_我司']||'—')+' / '+(sm['满期赔付率_全省']||'—');
+      $('claimsCard').style.display='block';$('claimsMissing').style.display='none';
+    }else{
+      $('claimsCard').style.display='none';$('claimsMissing').style.display='block';
+      if(cl&&cl.error){$('claimsMissing').textContent='理赔报告生成失败：'+cl.error;}
+    }
+    $('resultCard').style.display='block';
+    $('resultCard').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  function doAnalyze(url,btn,label){
+    clearErr();busyOn(btn,true);
+    fetch(url,btn.dataset.upload?{method:'POST',body:new FormData()}:{method:'POST'})
+    .then(function(r){return r.json().then(function(j){return {status:r.status,body:j}})})
+    .then(function(res){
+      if(!res.body.ok){throw new Error(res.body.error||'分析失败');}
+      showResult(res.body.job);
+    }).catch(function(e){err('分析失败：'+e.message);})
+    .finally(function(){busyOn(btn,false,label)});
+  }
+
+  $('btnRun').addEventListener('click',function(){
+    if(!chosenFiles.length)return;clearErr();busyOn($('btnRun'),true);
+    var fd=new FormData();chosenFiles.forEach(function(f){fd.append('file',f)});
+    fetch('/api/analyze',{method:'POST',body:fd})
+      .then(function(r){return r.json().then(function(j){return {status:r.status,body:j}})})
+      .then(function(res){if(!res.body.ok)throw new Error(res.body.error||'分析失败');showResult(res.body.job);})
+      .catch(function(e){err('分析失败：'+e.message);})
+      .finally(function(){busyOn($('btnRun'),false)});
+  });
+
+  $('btnSample').addEventListener('click',function(){
+    clearErr();busyOn($('btnSample'),true,'载入中…');
+    $('btnRun').disabled=true;
+    fetch('/api/sample',{method:'POST'})
+      .then(function(r){return r.json().then(function(j){return {status:r.status,body:j}})})
+      .then(function(res){if(!res.body.ok)throw new Error(res.body.error||'样例分析失败');showResult(res.body.job);})
+      .catch(function(e){err('样例分析失败：'+e.message);})
+      .finally(function(){busyOn($('btnSample'),false,'载入内置样例');$('btnRun').disabled=!chosenFiles.length;});
+  });
+
+  function dl(kind){if(!curJob){err('请先完成一次分析');return;}window.location.href='/api/download/'+curJob.id+'/'+kind;}
+  $('btnView').addEventListener('click',function(){if(!curJob)return;window.open('/api/report/'+curJob.id,'_blank')});
+  $('btnViewMobile').addEventListener('click',function(){if(!curJob)return;window.open('/api/report/mobile/'+curJob.id,'_blank')});
+  $('btnHtml').addEventListener('click',function(){dl('html')});
+  $('btnMobile').addEventListener('click',function(){dl('mobile')});
+  $('btnXlsx').addEventListener('click',function(){dl('xlsx')});
+  $('btnZip').addEventListener('click',function(){dl('zip')});
+  function cdl(kind){if(!curJob){return;}window.location.href='/api/claims/'+curJob.id+'/'+kind;}
+  $('btnClView').addEventListener('click',function(){if(!curJob)return;window.open('/api/claims/'+curJob.id+'/view','_blank')});
+  $('btnClViewMobile').addEventListener('click',function(){if(!curJob)return;window.open('/api/claims/'+curJob.id+'/viewmobile','_blank')});
+  $('btnClHtml').addEventListener('click',function(){cdl('html')});
+  $('btnClMobile').addEventListener('click',function(){cdl('mobile')});
+  $('btnClXlsx').addEventListener('click',function(){cdl('xlsx')});
+
+  $('btnExit').addEventListener('click',function(){
+    if(!confirm('确定退出程序吗？'))return;
+    fetch('/api/shutdown',{method:'POST'}).then(function(){document.body.innerHTML='<div style="padding:60px;text-align:center;font-size:18px;color:#1F3864">程序已退出，可以关闭此窗口。</div>'}).catch(function(){document.body.innerHTML='<div style="padding:60px;text-align:center">程序已退出，可以关闭此窗口。</div>'});
+  });
+
+  fetch('/api/health').then(function(r){return r.json()}).then(function(j){
+    document.title=j.app+' v'+j.version;
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

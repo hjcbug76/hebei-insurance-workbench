@@ -1,0 +1,120 @@
+<!-- AI生成 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>202610 车险理赔深度分析 · 可上会确认单</title>
+<style>
+  @page { size: A4; margin: 11mm 12mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    color: #1a1a1a; font-size: 9.4px; line-height: 1.52; margin: 0;
+    background: #fff; padding: 14px 18px; max-width: 1000px;
+  }
+  h1 { font-size: 17px; margin: 0 0 2px; letter-spacing: .3px; }
+  .sub { font-size: 9px; color: #666; margin-bottom: 10px; border-bottom: 2px solid #1f3b5c; padding-bottom: 6px; }
+  h2 { font-size: 11px; margin: 12px 0 5px; color: #1f3b5c;
+       border-left: 4px solid #1f3b5c; padding-left: 7px; }
+  table { width: 100%; border-collapse: collapse; margin: 4px 0 8px; font-size: 8.9px; }
+  th { background: #1f3b5c; color: #fff; font-weight: 600; padding: 3.5px 5px; text-align: center; border: 1px solid #1f3b5c; }
+  td { padding: 3px 5px; border: 1px solid #ccd4de; text-align: center; }
+  td.l { text-align: left; }
+  tr:nth-child(even) td { background: #f5f8fb; }
+  .ok { color: #17714a; font-weight: 700; }
+  .fix { color: #b3261e; font-weight: 700; }
+  .warn { color: #8a5a00; font-weight: 700; }
+  .verdict { background: #eef4fa; border: 1px solid #1f3b5c; border-left: 5px solid #1f3b5c;
+             padding: 7px 10px; margin: 6px 0 10px; font-size: 9.6px; line-height: 1.6; }
+  .verdict b { color: #1f3b5c; }
+  ul { margin: 3px 0 8px; padding-left: 18px; }
+  li { margin: 1.5px 0; }
+  .sign { display: flex; gap: 14px; margin-top: 14px; }
+  .sign div { flex: 1; border: 1px solid #ccd4de; padding: 8px 10px; min-height: 58px; font-size: 9px; color: #555; }
+  .sign b { color: #1f3b5c; display: block; margin-bottom: 22px; }
+  .foot { margin-top: 10px; font-size: 8px; color: #888; text-align: right; }
+  .tag { display: inline-block; padding: 0 5px; border-radius: 2px; font-size: 8.4px; }
+  .tag-a { background: #e8f3ec; color: #17714a; border: 1px solid #b6d9c6; }
+  .tag-b { background: #fdecea; color: #b3261e; border: 1px solid #f0bcb6; }
+</style>
+</head>
+<body>
+
+<h1>202610 河北财险车险理赔深度分析 · 可上会确认单</h1>
+<div class="sub">双轨合并终验　|　期次 2026-01-01 至 2026-10-31　|　出具 2026-12-03　|　复核方：果办（第三方）　|　参与方：WorkBuddy 工作台轨、QwenWork 快照轨</div>
+
+<h2>一、结论</h2>
+<div class="verdict">
+<b>可上会 · 两轨已冻结（终稿时点 17:23）。</b>方法层（三因子归因、案件漏斗、渠道下钻、A/B/C 会计传导）三方完全收敛；数值层 6 项返工两轨全部落地；口径层已按「同一指标必须同口径同主体」统一；<b>渠道处方已统一为「样本不足·仅列示」</b>，WorkBuddy 撤回原迁移处方、断言同步加锁。<br>
+<b>剩余 1 处提示（不阻塞）：</b>千问派工单「P1」行标题仍留「规模向优质渠道迁移」字样，但正文与动作已限定为「先小额试点、本期不直接迁移」——建议顺手改标题。<br>
+<b>可选优化：</b>派工单倍数主句只报 1.63 倍，1.22 倍降为括号说明（不改亦可上会）。
+</div>
+
+<h2>二、回归基准数并排核对（两轨须逐位一致）</h2>
+<table>
+<tr><th style="width:26%">指标</th><th>我司</th><th>人保</th><th>太保</th><th>全省</th><th style="width:12%">核对</th></tr>
+<tr><td class="l">C1 车险合计 · 简单赔付率</td><td>91.40%</td><td>69.27%</td><td>69.97%</td><td>—</td><td class="ok">一致</td></tr>
+<tr><td class="l">平台 · 商业简单赔付率</td><td>84.82%</td><td>61.99%</td><td>63.57%</td><td>64.01%</td><td class="ok">一致</td></tr>
+<tr><td class="l">平台 · 商业满期赔付率</td><td>75.27%</td><td>62.07%</td><td>69.16%</td><td>—</td><td class="ok">一致</td></tr>
+<tr><td class="l">平台 · 交强简单赔付率</td><td>80.46%</td><td>65.94%</td><td>72.06%</td><td>67.21%</td><td class="ok">一致</td></tr>
+<tr><td class="l">平台 · 交强满期赔付率</td><td>72.28%</td><td>60.09%</td><td>59.55%</td><td>—</td><td class="ok">一致</td></tr>
+<tr><td class="l">件均保费（商业，元）</td><td>1,563</td><td>1,892</td><td>1,882</td><td>1,615</td><td class="ok">一致</td></tr>
+<tr><td class="l">结案强度（商业）</td><td>16.20%</td><td>14.65%</td><td>16.77%</td><td>13.97%</td><td class="ok">一致</td></tr>
+<tr><td class="l">案均赔款 · 含零结摊薄（元）</td><td>8,181</td><td>8,007</td><td>7,131</td><td>7,402</td><td class="ok">一致</td></tr>
+<tr><td class="l">案均赔款 · 非零结（元）</td><td>11,630</td><td>11,947</td><td>11,861</td><td>—</td><td class="ok">一致</td></tr>
+<tr><td class="l">报案 → 立案率</td><td>94.07%</td><td>79.86%</td><td>97.69%</td><td>89.72%</td><td class="ok">一致</td></tr>
+<tr><td class="l">零结率</td><td>29.65%</td><td>32.98%</td><td>39.88%</td><td>38.33%</td><td class="ok">一致</td></tr>
+<tr><td class="l">续保率</td><td>63.47%</td><td>75.78%</td><td>65.15%</td><td>61.57%</td><td class="ok">一致</td></tr>
+<tr><td class="l">未决 / 已决 · 签单口径</td><td>0.736</td><td>1.069</td><td>0.633</td><td>0.780</td><td class="ok">一致</td></tr>
+<tr><td class="l">未决 / 已决 · 满期口径</td><td>0.805</td><td>0.714</td><td>0.727</td><td>0.703</td><td class="ok">一致</td></tr>
+<tr><td class="l">案均报案支付周期（商业，天）</td><td>15.7</td><td>19.0</td><td>13.3</td><td>—</td><td class="ok">一致</td></tr>
+<tr><td class="l">三因子归因（定价 / 频次 / 案均）</td><td colspan="4">61% / 32% / 7%（Shapley 61.0/32.2/6.9 ≡ LMDI 61.1/32.1/6.9）</td><td class="ok">一致</td></tr>
+<tr><td class="l">赔付率差对应理论空间（商业，万元）</td><td colspan="4">22,069（两险合计 29,629）</td><td class="ok">一致</td></tr>
+<tr><td class="l">零结改善金额（万元）</td><td colspan="4">10,120（= 8,702 件 × 非零结案均 11,630 元）</td><td class="ok">一致</td></tr>
+</table>
+
+<h2>三、6 项一键验收</h2>
+<table>
+<tr><th style="width:6%">#</th><th style="width:34%">验收项</th><th style="width:30%">要求值 / 形态</th><th>QwenWork</th><th>WorkBuddy</th></tr>
+<tr><td>1</td><td class="l">零结改善金额</td><td class="l">7,119 → <b>10,120 万</b>（非零结案均）</td><td class="ok">通过</td><td class="ok">通过</td></tr>
+<tr><td>2</td><td class="l">派工单禁加总 + 三档</td><td class="l">硬提示「不可相加」+ 保守/基准/乐观</td><td class="ok">通过</td><td class="ok">通过</td></tr>
+<tr><td>3</td><td class="l">C1 与平台满期并列</td><td class="l">删「+16.13pp」直接相减，改同口径分解</td><td class="ok">通过（三重分解）</td><td class="ok">通过（2×2 矩阵）</td></tr>
+<tr><td>4</td><td class="l">估损充足性</td><td class="l">3,576 万 / 88.52% 降为<b>观察项</b>，并列满期口径</td><td class="ok">通过</td><td class="ok">通过</td></tr>
+<tr><td>5</td><td class="l">归因口径</td><td class="l">单独修复 14.77pp → <b>Shapley 13.92pp</b></td><td class="ok">通过</td><td class="ok">通过</td></tr>
+<tr><td>6</td><td class="l">分车型 vs 承保口径</td><td class="l">−96.36% → <b>+0.37%</b>（我司）／ −0.66%（全省）</td><td class="ok">通过</td><td class="ok">通过</td></tr>
+<tr><td>附</td><td class="l">地市分块标题</td><td class="l">13 个地市 → 11 地市 + 雄安</td><td class="ok">通过</td><td class="ok">通过</td></tr>
+</table>
+
+<h2>四、渠道处方统一（17:23 已完成）</h2>
+<table>
+<tr><th style="width:22%">事项</th><th style="width:28%">QwenWork（终稿）</th><th style="width:30%">WorkBuddy（终稿）</th><th>状态</th></tr>
+<tr>
+  <td class="l">传统直销 28.13%<br>经纪 12.41%</td>
+  <td class="l">正文已限定「408／218 件低于 1,000 件阈值，<b>不得作为迁移依据</b>」；派工单 P1 标题仍留旧字样</td>
+  <td class="l ok">已撤回迁移处方，改为「方向成立、幅度待验证」；两渠道标注<b>样本不足·仅列示</b>；行动表「本期不直接迁移」；断言禁用 18→22、更正语 29→33</td>
+  <td class="l ok">已统一<br><span class="warn">（千问标题待顺手改，不阻塞）</span></td>
+</tr>
+</table>
+<p style="margin:2px 0 8px;font-size:8.8px;color:#555;">
+注：太保个人代理 211.62% 经复核结案 15,819 件，<b>样本充足、属真实经营结果</b>，不按小样本处理，须继续列为「需核查车型与费用结构」的实质亏损项。
+</p>
+
+<h2>五、已固化机制（换期回归准入门槛）</h2>
+<ul>
+<li><b>漏洞不在「有没有断言」，而在「变体覆盖够不够」</b>——禁用词须列措辞变体或正则，裸关键词会被换字绕过（曾逃逸至第 397 行才发现）。</li>
+<li><b>禁用词不能用裸词</b>，会误命中合法更正语；计数一律动态 <code>len(list)</code>，禁手写死数字。</li>
+<li><b>错误数字可保留 1 次作「被否定对象」</b>，用出现次数断言锁定，既说明错又不让它以结论形态回流。</li>
+<li><b>更正语须覆盖「结论 + 数字 + 附注」六要素</b>（141,524／141,005／+0.37%／−0.66%／3.62% 全在场）。</li>
+<li><b>金额闸门须同时管聚合范围与量纲</b>——曾出现「万元值 ×100 后标成 pp」的整列错误；<b>小样本闸门须覆盖「推荐侧」</b>，不能只查异常值（408／218 件曾被当作优势渠道并开出迁移处方）。</li>
+</ul>
+
+<div class="sign">
+  <div><b>WorkBuddy 工作台轨</b>确认人：__________　日期：__________</div>
+  <div><b>QwenWork 快照轨</b>确认人：__________　日期：__________</div>
+  <div><b>果办 · 第三方复核</b>复核人：__________　日期：__________</div>
+</div>
+
+<div class="foot">本单为交付前终验凭据；签署后两轨即冻结，换期重跑须重过第五节机制闸门。　终稿时点 2026-12-03 17:23</div>
+
+</body>
+</html>

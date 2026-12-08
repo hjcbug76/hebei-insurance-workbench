@@ -1,0 +1,11 @@
+# 车险理赔逻辑留存包 · MD5 校验清单
+# 生成时间：2026-12-04；校验命令：md5sum -c 校验清单_MD5.txt
+f26595a8014114aa515bb6d15d6d63b3 *scripts/build_claims_versions.py
+5eedadf80ab6c90a8bdad7957a03deab *scripts/claims_deep_build.py
+8d9f57693979b2d4945c0a879d2c2658 *scripts/claims_deep_channel.py
+0a03e73220acd1ef9a740b4927fd1582 *scripts/claims_deep_extract.py
+890ac72b7467d7eb2c97c6720d492ec3 *scripts/claims_deep_report.py
+288c01772a1729171db59b8b2391b975 *scripts/claims_public_report.py
+367005a93ddf1af60619eb44ed452574 *scripts/一键生成理赔双版本.bat
+b1127538afb82b29b1005420f0a78155 *data_sample/_claims_deep_data.json
+e6e25b8f036b1051a4e8d1505972db27 *requirements.txt

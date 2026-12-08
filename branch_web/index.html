@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>财险地市三险分析器</title>
+<style>
+:root{
+  --navy:#1F3864; --navy2:#2E4E82; --gold:#C8A24A; --bg:#F4F6F9;
+  --card:#FFFFFF; --line:#E3E7ED; --text:#20242C; --muted:#6B7280;
+  --ok:#1E8E5A; --warn:#B26A00; --err:#C0392B; --soft:#EEF2F8;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Microsoft YaHei","PingFang SC","Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.6;}
+a{color:var(--navy2);text-decoration:none;}
+a:hover{text-decoration:underline;}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px 60px;}
+header{background:linear-gradient(100deg,#1F3864 0%,#2B4C82 62%,#3A5E99 100%);color:#fff;
+  box-shadow:0 2px 12px rgba(31,56,100,.18);}
+.hd{max-width:1280px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;gap:16px;}
+.logo{width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:700;letter-spacing:-1px;flex:none;}
+.hd h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.5px;}
+.hd .sub{font-size:12px;opacity:.82;margin-top:2px;}
+.hd .spacer{flex:1;}
+.badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+  padding:5px 11px;border-radius:20px;font-size:12px;white-space:nowrap;}
+.badge i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#7BE0A8;margin-right:6px;}
+.linkbtn{background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:6px;
+  padding:6px 12px;font-size:12px;cursor:pointer;}
+.linkbtn:hover{background:rgba(255,255,255,.14);}
+.grid{display:grid;grid-template-columns:420px minmax(0,1fr);gap:20px;margin-top:22px;align-items:start;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 2px 10px rgba(31,56,100,.05);padding:20px;margin-bottom:20px;}
+.card h2{font-size:15px;margin:0 0 4px;color:var(--navy);display:flex;align-items:center;gap:9px;}
+.card h2 .n{display:inline-flex;width:22px;height:22px;border-radius:6px;background:var(--navy);
+  color:#fff;font-size:12px;align-items:center;justify-content:center;flex:none;}
+.card .desc{font-size:12px;color:var(--muted);margin:0 0 16px;}
+label{display:block;font-size:12px;color:#4B5563;margin:0 0 5px;font-weight:600;}
+input[type=text],input[type=number]{width:100%;border:1px solid var(--line);border-radius:7px;
+  padding:9px 11px;font-size:13px;font-family:inherit;color:var(--text);background:#fff;outline:none;}
+input:focus{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(46,78,130,.10);}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;}
+.field{margin-bottom:12px;}
+.drop{border:2px dashed #C7D2E2;border-radius:10px;background:#FAFCFF;padding:26px 16px;
+  text-align:center;cursor:pointer;transition:.18s;}
+.drop:hover,.drop.over{border-color:var(--navy2);background:#EFF5FF;}
+.drop .ico{font-size:30px;color:var(--navy2);line-height:1;}
+.drop .t{font-weight:600;margin-top:8px;color:var(--navy);}
+.drop .s{font-size:12px;color:var(--muted);margin-top:4px;}
+#file{display:none;}
+.filechip{margin-top:12px;padding:10px 12px;background:#F0F5FC;border:1px solid #D8E4F5;
+  border-radius:8px;font-size:12px;display:none;align-items:center;gap:8px;}
+.filechip.show{display:flex;}
+.filechip .nm{flex:1;font-weight:600;color:var(--navy);word-break:break-all;}
+.filechip .x{cursor:pointer;color:var(--muted);font-size:16px;}
+.btn{border:none;border-radius:8px;padding:11px 18px;font-size:14px;font-weight:600;
+  cursor:pointer;font-family:inherit;transition:.16s;}
+.btn:disabled{opacity:.55;cursor:not-allowed;}
+.btn-primary{background:var(--navy);color:#fff;box-shadow:0 3px 8px rgba(31,56,100,.2);}
+.btn-primary:hover:not(:disabled){background:var(--navy2);transform:translateY(-1px);}
+.btn-gold{background:var(--gold);color:#2A2000;}
+.btn-gold:hover:not(:disabled){background:#D9B45C;}
+.btn-ghost{background:#fff;color:var(--navy);border:1px solid #C9D5E8;}
+.btn-ghost:hover:not(:disabled){background:#F0F5FC;}
+.btn-sm{padding:7px 12px;font-size:12px;}
+.btn-block{width:100%;}
+.mini{font-size:12px;color:var(--muted);margin-top:8px;}
+.checkline{display:flex;align-items:center;gap:7px;font-size:12px;color:#4B5563;margin:2px 0 14px;}
+.probe{margin-top:12px;padding:10px 12px;background:#F0F5FC;border:1px solid #D8E4F5;border-radius:8px;font-size:12px;color:#2E4E82;line-height:1.55;}
+.probe.c1{background:#FFF8E9;border-color:#EBD7A6;color:#7A5A12;}
+.probe.bad{background:#FDF1F0;border-color:#F0C4BF;color:#8C2D22;}
+.topic{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-bottom:9px;cursor:pointer;transition:.15s;}
+.topic:hover{border-color:var(--navy2);background:#FAFCFF;}
+.topic input{margin-top:4px;accent-color:var(--navy);flex:none;}
+.topic b{display:block;font-size:12.5px;color:var(--navy);}
+.topic small{display:block;font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:2px;}
+.topic.off{opacity:.5;cursor:not-allowed;}
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;}
+.topic-result{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fff;}
+.topic-result h3{margin:0 0 8px;font-size:14px;color:var(--navy);}
+.topic-kv{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:12px;margin:10px 0;}
+.topic-kv .k{color:var(--muted);}.topic-kv .v{font-weight:600;text-align:right;}
+.topic-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+.topic-result ul{margin:8px 0 0;padding-left:18px;font-size:11.5px;color:#5A5750;}
+.checkline input{accent-color:var(--navy);}
+/* v2.2 AI 智能适配卡片 */
+details.card{padding:0;}
+details.card>summary{list-style:none;cursor:pointer;padding:16px 20px;font-size:14px;font-weight:700;
+  color:var(--navy);display:flex;align-items:center;gap:9px;}
+details.card>summary::-webkit-details-marker{display:none;}
+details.card>summary:after{content:'展开 ▾';margin-left:auto;font-size:11px;color:var(--muted);font-weight:400;}
+details.card[open]>summary:after{content:'收起 ▴';}
+details.card>summary .n{display:inline-flex;width:22px;height:22px;border-radius:6px;background:var(--navy);
+  color:#fff;font-size:12px;align-items:center;justify-content:center;flex:none;}
+.ai-body{padding:0 20px 20px;border-top:1px solid var(--line);}
+.ai-sec{border:1px solid var(--line);border-radius:9px;padding:12px 13px;margin-top:12px;background:#FCFDFF;}
+.ai-sec h3{margin:0 0 8px;font-size:12.5px;color:var(--navy);}
+.ai-in{width:100%;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:12px;
+  font-family:inherit;color:var(--text);background:#fff;outline:none;margin-bottom:8px;}
+.ai-in:focus{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(46,78,130,.10);}
+textarea.ai-in{font-family:Consolas,"Courier New",monospace;font-size:11px;line-height:1.45;resize:vertical;}
+.ai-status{padding:9px 11px;border-radius:8px;background:var(--soft);font-size:11.5px;color:#33415C;line-height:1.6;}
+.ai-status.ok{background:#EAF7F0;color:#186B45;}
+.ai-status.bad{background:#FDF1F0;color:#8C2D22;}
+.ai-list{font-size:11.5px;margin-top:8px;}
+.ai-list div{display:flex;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);align-items:center;}
+.ai-list .nm{flex:1;color:var(--navy);font-weight:600;word-break:break-all;}
+.ai-list .tag{font-size:10.5px;color:var(--muted);}
+.tips{font-size:12.5px;color:#4B5563;}
+.tips li{margin-bottom:7px;}
+.tips code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:11.5px;color:var(--navy);}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:7px 10px;font-size:12.5px;}
+.kv .k{color:var(--muted);}
+.kv .v{word-break:break-all;}
+.steps{display:flex;gap:8px;margin:0 0 14px;}
+.steps div{flex:1;text-align:center;font-size:11.5px;color:#fff;background:var(--navy);
+  padding:7px 4px;border-radius:6px;opacity:.42;}
+.steps div.on{opacity:1;background:var(--ok);}
+#runState{margin-top:12px;font-size:12.5px;color:var(--navy);display:none;}
+#errBox{display:none;background:#FDF1F0;border:1px solid #F0C4BF;color:#8C2D22;
+  border-radius:9px;padding:13px 15px;font-size:13px;margin-top:14px;white-space:pre-wrap;}
+#errBox.show{display:block;}
+#result{display:none;}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px;}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;}
+.stat .lb{font-size:11.5px;color:var(--muted);}
+.stat .vl{font-size:23px;font-weight:700;color:var(--navy);margin-top:2px;line-height:1.25;}
+.stat .vl small{font-size:12px;font-weight:500;color:var(--muted);}
+.stat.hl{background:linear-gradient(135deg,#1F3864,#3A5E99);border-color:transparent;}
+.stat.hl .lb,.stat.hl .vl,.stat.hl .vl small{color:#fff;}
+.dlrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px;}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px;}
+.tab{border:1px solid var(--line);background:#fff;color:#4B5563;border-radius:20px;
+  padding:6px 13px;font-size:12px;cursor:pointer;white-space:nowrap;}
+.tab:hover{border-color:var(--navy2);}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+.tab .cnt{opacity:.65;font-size:11px;margin-left:4px;}
+.tblhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;}
+.tblhead .ti{font-weight:600;color:var(--navy);font-size:13.5px;}
+.tablewrap{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:8px;}
+table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap;}
+th{position:sticky;top:0;background:var(--navy);color:#fff;font-weight:600;
+  padding:9px 11px;text-align:center;z-index:2;border-right:1px solid rgba(255,255,255,.14);}
+td{padding:7px 11px;border-bottom:1px solid #EEF1F5;text-align:center;color:#333;}
+tbody tr:nth-child(even){background:#FAFBFD;}
+tbody tr:hover{background:#EEF4FF;}
+td:first-child,th:first-child{text-align:left;}
+.hlbox{background:#FFFBEF;border:1px solid #EFE0B8;border-radius:9px;padding:14px 16px;}
+.hlbox ol{margin:0;padding-left:20px;}
+.hlbox li{margin-bottom:6px;font-size:12.5px;color:#4A4130;}
+.warnbox{background:#FFF7EC;border:1px solid #F0D9AE;border-radius:8px;padding:10px 13px;
+  font-size:12px;color:#8A5A12;margin-top:10px;}
+.mini-tbl{width:100%;font-size:12px;margin-top:6px;}
+.mini-tbl th{background:#EEF2F8;color:var(--navy);position:static;}
+.mini-tbl td,.mini-tbl th{padding:6px 8px;border:1px solid #E6EAF1;}
+.foot{text-align:center;color:#98A0AC;font-size:11.5px;margin-top:26px;}
+@media(max-width:1000px){.grid{grid-template-columns:1fr;}.stats{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="logo">财</div>
+    <div>
+      <h1 id="appTitle">财险地市三险分析器</h1>
+      <div class="sub">导入 Excel → 拆分为分表 → 按规则分析 → 生成并下载报告</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="badge"><i></i>本地离线运行 · 数据不出本机</span>
+    <button class="linkbtn" id="btnExit" title="关闭本地服务">退出程序</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+    <!-- 左：操作区 -->
+    <div>
+      <div class="card">
+        <h2><span class="n">1</span>导入数据 Excel</h2>
+        <p class="desc">文件名任意；程序按列名结构自动识别，支持标准长表、中文列名表、四大类宽表、C1 分险种细表。</p>
+        <div class="drop" id="drop">
+          <div class="ico">⇪</div>
+          <div class="t">点击选择 或 拖拽文件到此处</div>
+          <div class="s">.xlsx / .xlsm / .xls / .csv　·　最大 300 MB　·　可按 Ctrl 多选 C1 + C3</div>
+        </div>
+        <input type="file" id="file" accept=".xlsx,.xlsm,.xls,.csv" multiple>
+        <div class="filechip" id="fileChip"><span>📄</span><span class="nm" id="fileName"></span><span class="x" id="fileClear">×</span></div>
+        <div id="probeBox" class="probe">尚未导入文件，导入后自动识别数据格式。</div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" id="btnSample">载入内置样例数据</button>
+          <a class="btn btn-ghost btn-sm" href="/api/template" style="padding:7px 12px;line-height:1.5;">下载标准输入模板</a>
+        </div>
+        <div class="mini">没有合适的数据？先用内置样例跑一遍完整流程（样例仅含四大类，无子险种专题）。</div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">2</span>分析参数</h2>
+        <p class="desc">可直接使用默认值，也可按本期主体调整。</p>
+        <div class="row">
+          <div><label>我司主体代码</label><input type="text" id="meCode" value="C002"></div>
+          <div><label>每地市对手数 TOP N</label><input type="number" id="topN" value="8" min="1" max="50"></div>
+        </div>
+        <div class="field"><label>我司名称（报告封面显示）</label><input type="text" id="meName" value="中国人寿财险河北省分公司"></div>
+        <div class="field"><label>对比对手代码（逗号分隔）</label><input type="text" id="peers" value="C003,C007,C006,C001,C021"></div>
+        <div class="row">
+          <div><label>报告期（选填，覆盖表内值）</label><input type="text" id="month" placeholder="如 2026-09"></div>
+          <div><label>地市明细险种（选填，逗号分隔）</label><input type="text" id="detailCats" placeholder="默认 车险,农险,非农非车险"></div>
+        </div>
+        <label class="checkline"><input type="checkbox" id="includeRaw"> 额外导出「标准化明细」分表，便于对账</label>
+      </div>
+
+      <div class="card" id="topicCard">
+        <h2><span class="n">3</span>细粒度专题分析（勾选）</h2>
+        <p class="desc">仅当导入的文件含子险种明细（C1 细表）时可用；导入后自动探测并默认勾选。</p>
+        <label class="topic"><input type="checkbox" class="topicChk" value="anza" disabled>
+          <span><b>安责险专题分析</b><small>市场现状 / 责任险子类 / 竞争格局 / 我司地市 / 当年三情景预测 / 次年展望（年份随报告期自动推导），附 Excel + 可视化 HTML 报告</small></span></label>
+        <label class="topic"><input type="checkbox" class="topicChk" value="nonmotor" disabled>
+          <span><b>非农非车子险种竞争分析</b><small>11 个父级险种总览排名 / 险种分拆 / 我司 vs 对手 / 责任险·健康险·保证保险下钻 / 地市份额</small></span></label>
+        <label class="topic"><input type="checkbox" class="topicChk" value="gap" disabled>
+          <span><b>大类 / 子项差异核对</b><small>父级累计保费 vs 直系子项合计，标记差额率 &gt;5% 需核对的组合</small></span></label>
+        <label class="topic"><input type="checkbox" class="topicChk" value="county" disabled>
+          <span><b>县支市场竞争分析（C3 县支表）</b><small>逐县区份额与排名 / 分险种县支表现 / 与主要对手逐县胜负 / 缺口机会县区；只做县支口径，不输出省一级汇总，附 Excel + HTML 报告</small></span></label>
+        <div class="mini" id="topicHint">导入 C1 细表后自动启用；标准长表只有四大类，无法生成子险种专题。</div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">4</span>运行分析并生成报告</h2>
+        <p class="desc">点击后自动完成：读取 → 校验 → 拆分大类分表 → 生成勾选题材的专题报告 → 写出全部文件。</p>
+        <div class="steps"><div id="st1">① 读取校验</div><div id="st2">② 拆分计算</div><div id="st3">③ 生成报告</div></div>
+        <button class="btn btn-primary btn-block" id="btnRun">开始分析并生成报告</button>
+        <div id="runState"></div>
+        <div id="errBox"></div>
+      </div>
+
+      <details class="card" id="aiCard">
+        <summary><span class="n">5</span>AI 智能适配 · 新格式接入（可选，默认离线）</summary>
+        <div class="ai-body">
+          <div class="ai-status" id="aiStatus">正在读取 AI 配置…</div>
+          <div class="mini">以后遇到新的 Excel 版式，不必改代码：生成结构诊断 → 交给 WorkBuddy 或任意智能体写一份识别规则 → 导入即可永久生效。规则存在 <code>schemas/</code>，随程序文件夹一起迁移。</div>
+
+          <div class="ai-sec">
+            <h3>① 连接方式配置</h3>
+            <label>模式</label>
+            <select class="ai-in" id="aiMode">
+              <option value="off">关闭（完全离线，内置格式照常可用）</option>
+              <option value="handshake">WorkBuddy 文件握手（零网络，推荐）</option>
+              <option value="openai">OpenAI 兼容 HTTP 直连（点击时才联网）</option>
+            </select>
+            <div id="aiHttpBox" style="display:none;">
+              <label>API 地址（base_url，程序自动补 /chat/completions）</label>
+              <input class="ai-in" id="aiBase" type="text" placeholder="如 https://api.example.com/v1 或 http://127.0.0.1:11434/v1">
+              <div class="row" style="margin-bottom:0;">
+                <div><label>模型名</label><input class="ai-in" id="aiModel" type="text" placeholder="如 gpt-4o-mini / qwen2.5"></div>
+                <div><label>超时（秒）</label><input class="ai-in" id="aiTimeout" type="number" value="90" min="10" max="600"></div>
+              </div>
+              <label>API Key（可留空；支持 env:变量名 不落盘）</label>
+              <input class="ai-in" id="aiKey" type="text" placeholder="留空表示不发送鉴权头（本地模型常用）">
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+              <button class="btn btn-ghost btn-sm" id="btnAiSave">保存配置</button>
+              <button class="btn btn-ghost btn-sm" id="btnAiTest">测试连接</button>
+            </div>
+            <div class="mini" id="aiCfgMsg"></div>
+          </div>
+
+          <div class="ai-sec">
+            <h3>② 生成结构诊断（对当前导入的文件）</h3>
+            <div class="mini" style="margin:0 0 8px;">数值默认脱敏为 &lt;数值&gt;，只把表头与样例文本交给智能体。请求同时写入 <code>ai_inbox/</code>，可直接让 WorkBuddy 读取。</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-ghost btn-sm" id="btnAiDiag">生成诊断 + 写握手文件</button>
+              <button class="btn btn-ghost btn-sm" id="btnAiCopy">复制提示词</button>
+              <button class="btn btn-primary btn-sm" id="btnAiAuto">AI 自动配置（HTTP）</button>
+            </div>
+            <div class="mini" id="aiDiagMsg"></div>
+            <textarea class="ai-in" id="aiPrompt" rows="7" placeholder="点「生成诊断」后，这里出现可直接发给 WorkBuddy 的完整提示词…" style="margin-top:8px;"></textarea>
+          </div>
+
+          <div class="ai-sec">
+            <h3>③ 导入智能体写好的规则</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-ghost btn-sm" id="btnAiImportFiles">导入 WorkBuddy 回包</button>
+              <button class="btn btn-ghost btn-sm" id="btnAiImportText">导入粘贴的规则 JSON</button>
+            </div>
+            <textarea class="ai-in" id="aiSchemaText" rows="5" placeholder='把智能体回复的纯 JSON 粘贴到这里，例如 {"schema_id":"...","kind":"long","column_map":{...}}' style="margin-top:8px;"></textarea>
+            <div class="mini" id="aiImportMsg"></div>
+          </div>
+
+          <div class="ai-sec">
+            <h3>④ 已加载的识别规则</h3>
+            <div class="ai-list" id="aiSchemaList">读取中…</div>
+            <div class="mini">高优先级（priority ≥ 50）规则会覆盖内置识别；其余只在内置识别失败时启用，避免误劫持 C1 表。</div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- 右：说明 -->
+    <div>
+      <div class="card">
+        <h2>本次运行环境</h2>
+        <div class="kv" id="envBox">
+          <div class="k">程序版本</div><div class="v" id="envVer">-</div>
+          <div class="k">运行方式</div><div class="v">本机 127.0.0.1 单用户服务，无数据库、无外网</div>
+          <div class="k">报告保存</div><div class="v" id="envWork">-</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>输入格式与拆分规则</h2>
+        <ul class="tips">
+          <li><b>必需列（12 列）</b>：<code>report_month</code>、<code>data_grain</code>、<code>region_code</code>、<code>region</code>、<code>company_code</code>、<code>company_name</code>、<code>category</code>、<code>premium_cumulative</code>、<code>premium_current</code>、<code>yoy_pct</code>、<code>claim_amount</code>、<code>loss_ratio_pct</code>。中文列名会自动映射。</li>
+          <li><b>ALL 合计行</b>：每个「粒度 + 地市 + 险种」组合必须有一行 <code>company_code=ALL</code>，它是行业总量与份额的分母；程序不会把它计入明细求和或排名。</li>
+          <li><b>宽表</b>：若为每个险种一组指标列（如 <code>motor_total_premium_cumulative</code>），程序自动逆透视成标准长表。</li>
+          <li><b>C1 细表</b>：含 <code>product_name / product_level / premium_cumulative</code> 的分险种行业表、320+ 列的汇总宽表、转换结果工作簿，<b>或 14 张 sheet 的原始多级表头月报（可直接导入，不必先转换）</b>；<code>product_level=1</code> 父级与子项不相加，<code>record_type=合计</code> 作分母。</li>
+          <li><b>原始月报的报告期</b>：表内没有 <code>report_month</code> 时，从文件名里的 <code>YYYYMM</code> 提取（如 <code>…202609.xlsx</code> → 2026-09）；不对就在「步骤 2 报告期」手动填。格式识别始终不看文件名。</li>
+          <li><b>不按文件名判断</b>：只看列名与工作表结构；文件名、sheet 名可以任意，新月份表直接覆盖导入即可。</li>
+          <li><b>遇到全新版式</b>：展开左下方「步骤 5 AI 智能适配」，生成结构诊断交给 WorkBuddy 或任意智能体写一份识别规则，导入 <code>schemas/</code> 后即永久生效，无需改代码或重新打包。</li>
+          <li><b>金额</b>单位为万元；<b>比率</b>为百分数数值（41.32 即 41.32%）。</li>
+        </ul>
+        <div style="margin-top:12px;padding:12px 14px;background:var(--soft);border-radius:8px;">
+          <b style="color:var(--navy);font-size:13px;">默认输出的 8 张分表</b>
+          <div class="tips" style="margin-top:6px;" id="sheetGuide">
+            0_说明 · 1_三险总览 · 2_地市份额矩阵 · 3~5_各险种地市明细 · 6_地市对手对比 · 7_强弱项诊断
+          </div>
+          <div class="mini">分表数量随导入数据中的险种类别自动增减；每张都可单独导出 CSV。
+          导入 C1 细表时另可勾选 3 个专题报告，单独成文件并一并打进 ZIP。</div>
+        </div>
+      </div>
+
+      <div class="card" id="conclusionCard" style="display:none;">
+        <h2>关键结论</h2>
+        <div class="hlbox"><ol id="hlList"></ol></div>
+        <div id="warnList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结果区 -->
+  <div id="result">
+    <div class="card" style="margin-top:4px;">
+      <h2>分析结果　<span style="font-weight:400;color:var(--muted);font-size:12px;" id="resMeta"></span></h2>
+      <div class="stats" id="statCards"></div>
+      <div class="dlrow">
+        <button class="btn btn-primary" id="btnDlReport">⬇ 下载完整报告 Excel</button>
+        <button class="btn btn-gold" id="btnDlZip">⬇ 下载全部分表 ZIP</button>
+        <a class="btn btn-ghost" href="/api/template" style="padding:11px 18px;line-height:1.4;">⬇ 输入模板</a>
+        <span class="mini" id="savedPath" style="margin:0 0 0 6px;"></span>
+      </div>
+      <div class="dlrow" id="freemanRow" style="display:none;margin-top:10px;">
+        <button class="btn btn-ghost" id="btnFreemanOverview">📊 河北财险单月全览（手机版）</button>
+        <button class="btn btn-ghost" id="btnFreemanCounty">🗺 三险县区查询（手机版）</button>
+        <span class="mini" id="freemanTip" style="margin:0;"></span>
+      </div>
+      <div class="mini">ZIP 内含主报告 Excel、每张分表的独立 CSV（UTF-8 BOM），以及勾选生成的专题报告 Excel / HTML。</div>
+      <div style="margin-top:16px;">
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">省级四大类指标</div>
+        <div id="catTable"></div>
+      </div>
+    </div>
+
+    <div class="card" id="topicResultCard" style="display:none;">
+      <h2>细粒度专题报告　<span style="font-weight:400;color:var(--muted);font-size:12px;">勾选后生成，已并入 ZIP</span></h2>
+      <div class="topic-grid" id="topicResults"></div>
+    </div>
+
+    <div class="card">
+      <h2>分表预览与单独下载</h2>
+      <div class="tabs" id="tabs"></div>
+      <div class="tblhead">
+        <span class="ti" id="tblTitle"></span>
+        <button class="btn btn-ghost btn-sm" id="btnDlSheet">⬇ 下载此分表 CSV</button>
+      </div>
+      <div class="tablewrap"><table id="preview"><thead></thead><tbody></tbody></table></div>
+      <div class="mini" id="tableNote"></div>
+    </div>
+  </div>
+
+  <div class="foot" id="foot">财险地市三险分析器 · 单机离线版 · 报告与数据均保存在本机</div>
+</div>
+
+<script>
+let STATE = {file:null, useSample:false, data:null, active:0, probe:null};
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (v,d=2) => (v===null||v===undefined||v==='') ? '—' :
+  (typeof v==='number' ? v.toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d}) : esc(v));
+
+function setSteps(n){
+  for(let i=1;i<=3;i++) $('st'+i).classList.toggle('on', i<=n);
+}
+function showErr(msg){
+  $('errBox').textContent = '✖ ' + msg;
+  $('errBox').classList.add('show');
+}
+function clearErr(){ $('errBox').classList.remove('show'); $('errBox').textContent=''; }
+
+async function loadConfig(){
+  try{
+    const r = await fetch('/api/config'); const c = await r.json();
+    $('appTitle').textContent = c.app_name; document.title = c.app_name;
+    $('envVer').textContent = 'v' + c.version;
+    $('envWork').textContent = c.work_root;
+    $('meCode').value = c.me_code; $('meName').value = c.me_name;
+    $('peers').value = c.peers; $('topN').value = c.top_n;
+    if(!c.sample_available) $('btnSample').disabled = true;
+  }catch(e){ $('envVer').textContent='（未连接）'; }
+}
+
+// ---------- 导入后探测数据格式（决定专题是否可勾选）----------
+function setTopicAvailability(info){
+  const allow = (info && info.topics) ? info.topics : [];
+  document.querySelectorAll('.topicChk').forEach(chk=>{
+    const ok = allow.includes(chk.value);
+    chk.disabled = !ok;
+    chk.checked = ok && chk.value !== 'gap';
+    chk.closest('.topic').classList.toggle('off', !ok);
+  });
+  const isCounty = allow.includes('county');
+  $('topicHint').textContent = allow.length
+    ? (isCounty
+        ? '已识别为行协 C3 县支表：默认勾选「县支专题」，按地市+区县逐县出排名、份额与对手对比（不输出省一级汇总）。'
+        : '已识别到子险种明细，可勾选（默认勾选前两项）；专题会单独成文件并打进 ZIP。')
+    : '当前数据只有四大类，专题不可用；导入 C1 分险种细表或 C3 县支表后自动启用。';
+}
+function probeFormData(){
+  const fd = new FormData();
+  if(STATE.useSample) fd.append('use_sample','1'); else fd.append('file', STATE.file);
+  return fd;
+}
+async function runProbe(){
+  $('probeBox').className='probe'; $('probeBox').textContent='正在识别数据结构…';
+  try{
+    const resp = await fetch('/api/probe',{method:'POST',body:probeFormData()});
+    const info = await resp.json();
+    if(info.error) throw new Error(info.error);
+    STATE.probe = info;
+    $('probeBox').className = 'probe ' + (info.is_c1?'c1':(info.kind==='unknown'?'bad':''));
+    $('probeBox').textContent = '已识别：'+info.format+'　|　'+info.message;
+    if(info.kind==='unknown'){
+      $('aiCard').open = true;   // 新格式自动展开 AI 智能适配
+      $('probeBox').textContent += '　→ 已自动展开步骤 5，可交给 AI 生成识别规则。';
+    }
+    setTopicAvailability(info);
+  }catch(e){
+    STATE.probe=null;
+    $('probeBox').className='probe bad';
+    $('probeBox').textContent='识别失败：'+e.message;
+    setTopicAvailability(null);
+  }
+}
+
+// ---------- 文件选择 ----------
+function setFiles(list){
+  const ok=[];
+  for(const f of list){
+    const ext=(f.name.split('.').pop()||'').toLowerCase();
+    if(!['xlsx','xlsm','xls','csv'].includes(ext)){
+      showErr('仅支持 .xlsx / .xlsm / .xls / .csv 文件'); return;
+    }
+    ok.push(f);
+  }
+  if(!ok.length) return;
+  STATE.files=ok; STATE.file=ok[0]; STATE.useSample=false;
+  $('fileName').textContent = ok.map(f=>f.name+' ('+(f.size/1024).toFixed(1)+' KB)').join(' + ');
+  $('fileChip').classList.add('show'); clearErr();
+  runProbe();
+}
+$('drop').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',e=>{ if(e.target.files.length) setFiles(Array.from(e.target.files)); });
+$('fileClear').addEventListener('click',()=>{
+  STATE.file=null; STATE.files=[]; STATE.useSample=false; STATE.probe=null;
+  $('file').value=''; $('fileChip').classList.remove('show');
+  $('probeBox').className='probe'; $('probeBox').textContent='尚未导入文件，导入后自动识别数据格式。';
+  setTopicAvailability(null);
+});
+['dragenter','dragover'].forEach(ev=>$('drop').addEventListener(ev,e=>{
+  e.preventDefault(); $('drop').classList.add('over');
+}));
+['dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{
+  e.preventDefault(); $('drop').classList.remove('over');
+}));
+$('drop').addEventListener('drop',e=>{ if(e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]); });
+$('btnSample').addEventListener('click',()=>{
+  STATE.useSample=true; STATE.file=null; STATE.files=[]; $('file').value='';
+  $('fileName').textContent='内置样例：market_data_202609.xlsx（2392 行 / 12 地市）';
+  $('fileChip').classList.add('show'); clearErr();
+  runProbe();
+});
+
+// ---------- 运行 ----------
+$('btnRun').addEventListener('click', async ()=>{
+  clearErr();
+  if((!STATE.files || !STATE.files.length) && !STATE.useSample){ showErr('请先导入 Excel 文件，或点击「载入内置样例数据」。'); return; }
+  const fd = new FormData();
+  if(STATE.useSample) fd.append('use_sample','1'); else STATE.files.forEach(f=>fd.append('file', f));
+  fd.append('me_code',$('meCode').value.trim());
+  fd.append('me_name',$('meName').value.trim());
+  fd.append('peers',$('peers').value.trim());
+  fd.append('top_n',$('topN').value.trim()||'8');
+  fd.append('month',$('month').value.trim());
+  fd.append('detail_categories',$('detailCats').value.trim());
+  fd.append('include_raw',$('includeRaw').checked?'1':'0');
+  fd.append('topics', Array.from(document.querySelectorAll('.topicChk:checked'))
+                          .map(c=>c.value).join(','));
+
+  const btn=$('btnRun'); btn.disabled=true; btn.textContent='正在分析，请稍候…';
+  $('runState').style.display='block'; $('runState').textContent='① 正在读取并校验数据…';
+  setSteps(1);
+  const t2=setTimeout(()=>{setSteps(2);$('runState').textContent='② 正在拆分为分表并计算份额 / 同比 / 诊断…';},700);
+  const t3=setTimeout(()=>{setSteps(3);$('runState').textContent='③ 正在写出 Excel 报告与分表文件…';},1600);
+  try{
+    const resp = await fetch('/api/analyze',{method:'POST',body:fd});
+    const data = await resp.json();
+    if(!resp.ok || data.error){ throw new Error(data.error || ('HTTP '+resp.status)); }
+    STATE.data = data; STATE.active = 0;
+    render(data);
+    setSteps(3);
+    $('runState').textContent = '✔ 完成：已生成 '+data.sheets.length+' 张大类分表 + '
+      + (data.topics||[]).length + ' 份专题报告，可直接下载。';
+    $('result').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){
+    clearTimeout(t2);clearTimeout(t3);setSteps(0);
+    $('runState').style.display='none';
+    showErr(e.message);
+  }finally{
+    clearTimeout(t2);clearTimeout(t3);
+    btn.disabled=false; btn.textContent='开始分析并生成报告';
+  }
+});
+
+function render(d){
+  $('result').style.display='block';
+  // freeman 版两页面（同时上传 C1 + C3 时生成）
+  const fr=d.freeman||null;
+  $('freemanRow').style.display = fr ? 'flex' : 'none';
+  if(fr){
+    $('btnFreemanOverview').onclick = ()=> window.open(fr.overview,'_blank');
+    $('btnFreemanCounty').onclick = ()=> window.open(fr.county,'_blank');
+    $('freemanTip').textContent = d.freeman_error ? ('生成失败：'+d.freeman_error) : 'freeman 版：全省/地市/县支一体化查询，效果更佳';
+  }else if(d.freeman_hint){
+    $('freemanTip').textContent = d.freeman_hint;
+  }
+  $('resMeta').textContent = d.source_name + '　·　报告期 ' + d.report_month
+    + '　·　' + (d.brief&&d.brief['识别格式'] ? d.brief['识别格式'] + '　·　' : '') + d.created_at;
+  const s=d.stats, cats=s['分类']||{}, core = cats['全险种'] || Object.values(cats)[0] || {};
+  const isCounty = !!(d.brief && d.brief['分析口径'] === '县支（地市+区县）');
+  const cards = isCounty ? [
+    ['报告期', d.report_month, ''],
+    ['县区单元', d.brief['县区数'], '个'],
+    ['我司有业务', d.brief['我司有业务县区'], '个'],
+    ['进入前三', d.brief['进入前三县区'], '个'],
+    ['县区中位排名', (d.brief['县区中位排名']==null?'—':fmt(d.brief['县区中位排名'],0)), '名'],
+  ] : [
+    ['报告期', d.report_month, ''],
+    ['地市数', s['地市数'], '个'],
+    ['参与主体', s['主体数'], '家'],
+    ['生成分表', d.sheets.length, '张'],
+    ['我司'+(cats['全险种']?'全险种':'')+'份额', core['我司份额']!=null?fmt(core['我司份额']):'—', '%'],
+  ];
+  $('statCards').innerHTML = cards.map((c,i)=>
+    '<div class="stat'+(i===4?' hl':'')+'"><div class="lb">'+esc(c[0])+'</div><div class="vl">'+c[1]+
+    (c[2]?' <small>'+c[2]+'</small>':'')+'</div></div>').join('');
+
+  // 分类指标表（县支口径改为分险种县支表现）
+  let html='';
+  if(isCounty && Array.isArray(d.brief['分险种县支']) && d.brief['分险种县支'].length){
+    html='<table class="mini-tbl"><thead><tr><th>险种</th><th>县区数</th><th>我司有业务</th><th>进入前三</th><th>中位排名</th><th>县均份额%</th></tr></thead><tbody>';
+    d.brief['分险种县支'].forEach(v=>{
+      html+='<tr><td>'+esc(v['险种'])+'</td><td>'+fmt(v['县区数'],0)+'</td><td>'+fmt(v['有业务县区'],0)+
+        '</td><td>'+fmt(v['进入前三'],0)+'</td><td>'+fmt(v['中位排名'],0)+'</td><td>'+fmt(v['县均份额'])+'</td></tr>';
+    });
+    $('catTable').innerHTML = html+'</tbody></table>';
+  }else{
+    html='<table class="mini-tbl"><thead><tr><th>险种类别</th><th>行业累计保费(万)</th><th>我司累计保费(万)</th><th>我司份额%</th><th>我司同比%</th><th>我司赔付率%</th><th>市场排名</th></tr></thead><tbody>';
+    Object.entries(cats).forEach(([k,v])=>{
+      html+='<tr><td>'+esc(k)+'</td><td>'+fmt(v['行业累计保费'])+'</td><td>'+fmt(v['我司累计保费'])+
+        '</td><td>'+fmt(v['我司份额'])+'</td><td>'+fmt(v['我司同比'])+'</td><td>'+fmt(v['我司赔付率'])+
+        '</td><td>'+fmt(v['我司排名'],0)+'</td></tr>';
+    });
+    $('catTable').innerHTML = html+'</tbody></table>';
+  }
+
+  // 关键结论
+  $('hlList').innerHTML = (d.highlights||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
+  $('warnList').innerHTML = (d.warnings||[]).map(x=>'<div class="warnbox">⚠ '+esc(x)+'</div>').join('');
+  $('conclusionCard').style.display='block';
+
+  $('savedPath').textContent = '本机路径：'+d.work_dir;
+  $('btnDlReport').onclick = ()=>location.href = d.downloads.report;
+  $('btnDlZip').onclick = ()=>location.href = d.downloads.zip;
+
+  // 细粒度专题报告
+  const trs = d.topics || [];
+  $('topicResultCard').style.display = trs.length ? 'block' : 'none';
+  $('topicResults').innerHTML = trs.map(t=>{
+    const kv = Object.entries(t.summary||{}).slice(0,8).map(([k,v])=>
+      '<div class="k">'+esc(k)+'</div><div class="v">'+fmt(v)+'</div>').join('');
+    let btns = Object.entries(t.downloads||{}).map(([k,u])=>{
+      const label = k==='xlsx' ? '⬇ 专题 Excel' : (k==='html' ? '⬇ HTML 报告' : '⬇ '+k);
+      return '<button class="btn btn-ghost btn-sm" data-url="'+esc(u)+'">'+label+'</button>';
+    }).join('');
+    if(t.downloads && t.downloads.html){
+      btns += '<a class="btn btn-ghost btn-sm" href="'+esc(t.downloads.html)
+            + '?inline=1" target="_blank" style="padding:7px 12px;line-height:1.5;">↗ 在线查看</a>';
+    }
+    return '<div class="topic-result"><h3>'+esc(t.name)+'</h3>'
+      + '<div class="mini">'+t.sheets.length+' 张表　'+esc(t.sheets.map(s=>s.name).join(' · '))+'</div>'
+      + '<div class="topic-kv">'+kv+'</div>'
+      + '<ul>'+(t.highlights||[]).slice(0,3).map(h=>'<li>'+esc(h)+'</li>').join('')+'</ul>'
+      + '<div class="topic-btns">'+btns+'</div></div>';
+  }).join('');
+  Array.from($('topicResults').querySelectorAll('button[data-url]')).forEach(b=>{
+    b.onclick = ()=> location.href = b.dataset.url;
+  });
+
+  // tabs
+  $('tabs').innerHTML = d.sheets.map((s,i)=>
+    '<button class="tab'+(i===0?' on':'')+'" data-i="'+i+'">'+esc(s.name)+
+    '<span class="cnt">'+s.rows+'行</span></button>').join('');
+  Array.from($('tabs').querySelectorAll('.tab')).forEach(b=>{
+    b.onclick=()=>{ STATE.active=+b.dataset.i;
+      Array.from($('tabs').querySelectorAll('.tab')).forEach(x=>x.classList.remove('on'));
+      b.classList.add('on'); renderSheet(); };
+  });
+  renderSheet();
+}
+
+function renderSheet(){
+  const d=STATE.data, name=d.sheets[STATE.active].name, p=d.previews[name];
+  $('tblTitle').textContent = name + '　(' + p.total + ' 行 × ' + p.columns.length + ' 列)';
+  $('preview').querySelector('thead').innerHTML = '<tr>'+p.columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>';
+  $('preview').querySelector('tbody').innerHTML = p.rows.map(r=>
+    '<tr>'+r.map(v=>'<td>'+(typeof v==='number'?fmt(v):esc(v))+'</td>').join('')+'</tr>').join('');
+  $('tableNote').textContent = '仅预览前 '+p.rows.length+' 行；完整数据请下载报告 Excel 或该分表 CSV。';
+  $('btnDlSheet').onclick = ()=> location.href = '/api/download/'+d.job_id+'/sheet/'+STATE.active+'.csv';
+}
+
+$('btnExit').addEventListener('click', async()=>{
+  if(!confirm('确定退出程序吗？退出后需重新双击可执行文件启动。')) return;
+  try{ await fetch('/api/shutdown',{method:'POST'}); }catch(e){}
+  document.body.innerHTML='<div style="text-align:center;padding:100px;font-size:17px;color:#1F3864;">程序已退出，可以关闭本窗口。</div>';
+});
+// ---------- v2.2 AI 智能适配 / 外置识别规则 ----------
+function aiMsg(id, msg, bad){
+  const e=$(id); e.textContent = msg||'';
+  e.style.color = bad ? 'var(--err)' : 'var(--ok)';
+}
+function aiReady(){
+  if(!STATE.file && !STATE.useSample){ aiMsg('aiDiagMsg','请先在步骤 1 导入 Excel，或载入内置样例。',true); return false; }
+  return true;
+}
+async function loadAiStatus(){
+  try{
+    const [st, sc] = await Promise.all([
+      fetch('/api/ai/status').then(r=>r.json()),
+      fetch('/api/schemas').then(r=>r.json())]);
+    const c = st.config || {};
+    const label = {off:'关闭（完全离线）',handshake:'WorkBuddy 文件握手（零网络）',
+                   openai:'OpenAI 兼容 HTTP 直连'}[c.mode] || c.mode;
+    $('aiStatus').className = 'ai-status ok';
+    $('aiStatus').innerHTML = '当前模式：<b>'+esc(label)+'</b>　·　配置目录：<code>'+esc(c.config_root||'')+
+      '</code><br>已加载 '+st.schema_count+' 条规则（含外置 '+st.external_count+
+      ' 条）　·　握手目录 <code>'+esc(c.inbox_dir||'')+'</code>';
+    $('aiMode').value = c.mode || 'off';
+    $('aiHttpBox').style.display = (c.mode==='openai') ? 'block' : 'none';
+    $('btnAiTest').textContent = (c.mode==='openai') ? '测试连接'
+      : (c.mode==='handshake' ? '检查握手目录' : '查看离线说明');
+    const o=c.openai||{};
+    $('aiBase').value=o.base_url||''; $('aiModel').value=o.model||'';
+    $('aiTimeout').value=o.timeout||90; $('aiKey').value=c.has_api_key?'******':'';
+    renderSchemaList(sc.schemas||[]);
+  }catch(e){
+    $('aiStatus').className='ai-status bad';
+    $('aiStatus').textContent='读取 AI 配置失败：'+e.message;
+  }
+}
+function renderSchemaList(list){
+  $('aiSchemaList').innerHTML = list.map(s=>{
+    const tag = s.builtin ? '内置' : ('外置 · '+esc(s.source||'manual')+' · P'+(s.priority||0));
+    const del = s.builtin ? '' :
+      '<button class="btn btn-ghost btn-sm" data-del="'+esc(s.schema_id)+'" style="padding:3px 8px;font-size:11px;">删除</button>';
+    return '<div><span class="nm">'+esc(s.name||s.schema_id)+'</span>'+
+           '<span class="tag">'+tag+' · '+esc(s.kind||'')+'</span>'+del+'</div>';
+  }).join('') || '暂无规则';
+  Array.from($('aiSchemaList').querySelectorAll('[data-del]')).forEach(b=>{
+    b.onclick = async ()=>{
+      if(!confirm('确认删除这条外置规则？')) return;
+      const r = await fetch('/api/schemas/'+encodeURIComponent(b.dataset.del),{method:'DELETE'});
+      const j = await r.json();
+      aiMsg('aiImportMsg', j.error || ('已删除规则 '+b.dataset.del), !!j.error);
+      loadAiStatus(); if(aiReady()) runProbe();
+    };
+  });
+}
+$('aiMode').addEventListener('change',()=>{
+  $('aiHttpBox').style.display = ($('aiMode').value==='openai') ? 'block' : 'none';
+  $('btnAiTest').textContent = ($('aiMode').value==='openai') ? '测试连接'
+    : ($('aiMode').value==='handshake' ? '检查握手目录' : '查看离线说明');
+});
+$('btnAiSave').addEventListener('click', async ()=>{
+  const body = {
+    mode: $('aiMode').value, auto_apply: true,
+    openai: {base_url:$('aiBase').value.trim(), model:$('aiModel').value.trim(),
+             timeout:parseInt($('aiTimeout').value||'90',10), api_key:$('aiKey').value}
+  };
+  try{
+    const r=await fetch('/api/ai/config',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body)});
+    const j=await r.json();
+    aiMsg('aiCfgMsg', j.error || '配置已保存到本机 ai_config.json。', !!j.error);
+    loadAiStatus();
+  }catch(e){ aiMsg('aiCfgMsg','保存失败：'+e.message,true); }
+});
+$('btnAiTest').addEventListener('click', async ()=>{
+  const mode = $('aiMode').value;
+  aiMsg('aiCfgMsg', mode==='openai' ? '正在测试连接…' : '正在检查当前模式…');
+  const body={mode:mode, base_url:$('aiBase').value.trim(), model:$('aiModel').value.trim(),
+              timeout:parseInt($('aiTimeout').value||'90',10), api_key:$('aiKey').value};
+  try{
+    const r=await fetch('/api/ai/test',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body)});
+    const j=await r.json();
+    if(j.ok && j.message){ aiMsg('aiCfgMsg', j.message, false); return; }
+    aiMsg('aiCfgMsg', j.ok ? ('连接正常（'+j.elapsed_ms+' ms），模型回复：'+j.reply)
+                           : ('连接失败：'+(j.error||'未知错误')), !j.ok);
+  }catch(e){ aiMsg('aiCfgMsg','检查失败：'+e.message,true); }
+});
+$('btnAiDiag').addEventListener('click', async ()=>{
+  if(!aiReady()) return;
+  aiMsg('aiDiagMsg','正在生成结构诊断…');
+  try{
+    const r=await fetch('/api/ai/diagnose',{method:'POST',body:probeFormData()});
+    const j=await r.json();
+    if(j.error){ aiMsg('aiDiagMsg',j.error,true); return; }
+    $('aiPrompt').value = j.prompt || '';
+    const d=j.diag||{}, p=j.probe||{};
+    aiMsg('aiDiagMsg','已生成：'+(d.sheet_count||0)+' 张表 / 当前识别「'+esc(p.format||'未知')+
+      '」。提示词已写入 '+esc((j.files||{}).request_md||'ai_inbox')+'；可复制后发给 WorkBuddy。');
+  }catch(e){ aiMsg('aiDiagMsg','诊断失败：'+e.message,true); }
+});
+$('btnAiCopy').addEventListener('click', async ()=>{
+  const t=$('aiPrompt').value;
+  if(!t){ aiMsg('aiDiagMsg','请先点「生成诊断」。',true); return; }
+  try{ await navigator.clipboard.writeText(t); aiMsg('aiDiagMsg','提示词已复制到剪贴板。'); }
+  catch(e){
+    $('aiPrompt').select(); document.execCommand('copy');
+    aiMsg('aiDiagMsg','已尝试复制；如未成功请手动全选文本框内容。');
+  }
+});
+$('btnAiAuto').addEventListener('click', async ()=>{
+  if(!aiReady()) return;
+  if(!confirm('将把脱敏后的表结构诊断发给已配置的智能体接口，自动生成识别规则。确认继续？')) return;
+  aiMsg('aiDiagMsg','正在请求智能体生成规则…（可能需要几十秒）');
+  try{
+    const r=await fetch('/api/ai/auto',{method:'POST',body:probeFormData()});
+    const j=await r.json();
+    if(j.error){ aiMsg('aiDiagMsg',j.error,true); return; }
+    if(j.no_rule_needed){ aiMsg('aiDiagMsg','智能体判断：'+j.reason); }
+    else{
+      const s=j.schema||{}, m=j.match||{};
+      $('aiSchemaText').value = JSON.stringify(s,null,2);
+      aiMsg('aiDiagMsg','已生成并保存规则「'+esc(s.name)+'」（'+esc(s.schema_id)+'）；'+
+        (m.matched?'已命中当前文件，自动重新识别中…':'注意：该规则未命中当前文件，请检查列名映射。'),!m.matched);
+    }
+    await loadAiStatus();
+    if(aiReady()) await runProbe();
+  }catch(e){ aiMsg('aiDiagMsg','AI 自动配置失败：'+e.message,true); }
+});
+$('btnAiImportFiles').addEventListener('click', async ()=>{
+  try{
+    const r=await fetch('/api/ai/handshake/import',{method:'POST'});
+    const j=await r.json();
+    const ok=(j.imported||[]).length, bad=(j.failed||[]).length;
+    aiMsg('aiImportMsg','扫描 '+j.scanned+' 个回包，成功导入 '+ok+' 条'+
+      (bad?('，失败 '+bad+' 条：'+j.failed.map(f=>f.error).join('；')):''), !ok && !!bad);
+    loadAiStatus(); if(ok && aiReady()) runProbe();
+  }catch(e){ aiMsg('aiImportMsg','导入失败：'+e.message,true); }
+});
+$('btnAiImportText').addEventListener('click', async ()=>{
+  const t=$('aiSchemaText').value.trim();
+  if(!t){ aiMsg('aiImportMsg','请先粘贴规则 JSON。',true); return; }
+  try{
+    const r=await fetch('/api/schemas',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text:t, source:'manual_paste'})});
+    const j=await r.json();
+    if(j.error){ aiMsg('aiImportMsg',j.error,true); return; }
+    if(j.no_rule_needed){ aiMsg('aiImportMsg',j.reason||'无需新增规则'); return; }
+    aiMsg('aiImportMsg','规则「'+esc(j.schema.name)+'」已保存到 schemas/，正在重新识别…');
+    await loadAiStatus(); if(aiReady()) await runProbe();
+  }catch(e){ aiMsg('aiImportMsg','导入失败：'+e.message,true); }
+});
+
+loadConfig();
+loadAiStatus();
+</script>
+</body>
+</html>

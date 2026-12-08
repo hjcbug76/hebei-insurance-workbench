@@ -1,0 +1,34 @@
+这是一份「识别规则」示例，供 WorkBuddy / 智能体 / 人工参考。
+文件名以 .txt 结尾，程序不会加载它；改名为 xxx.json 后才会生效（也可在网页里粘贴导入）。
+
+适用：普通长表（只有四大类，出 8 张分表）。若表里有子险种明细，请改用 kind=c1_long
+并补 product_name / product_level / product_category 映射。
+
+{
+  "schema_id": "demo_long_2026",
+  "name": "示例：某地市月报长表",
+  "kind": "long",
+  "priority": 10,
+  "header_row": 1,
+  "sheets": {"include": [], "exclude": ["说明", "封面"]},
+  "column_map": {
+    "report_month": ["报告期", "统计月份"],
+    "region": ["地市", "地区"],
+    "company_name": ["公司名称", "保险公司", "主体名称"],
+    "category": ["险种大类", "类别"],
+    "premium_cumulative": ["累计保费(万元)", "本年累计保费"],
+    "premium_current": ["当月保费", "本期保费"],
+    "yoy_pct": ["同比(%)", "累计同比"],
+    "claim_amount": ["累计赔款", "已决赔款"],
+    "loss_ratio_pct": ["简单赔付率(%)", "赔付率"]
+  },
+  "category_map": {"车险业务": "车险", "农业保险": "农险", "非车险": "非农非车险"},
+  "total_markers": ["合计", "全省", "总计"],
+  "match": {"min_columns": 5},
+  "month_source": "auto",
+  "topics": [],
+  "note": "列名按原文填写；同类表以后每月换数据但列结构不变，规则靠列名而非数值。"
+}
+
+字段规范、正则/列号/常量写法、以及 c1_long 示例，见程序页面「AI 智能适配」生成的提示词，
+或《AI智能体接入指南.md》。

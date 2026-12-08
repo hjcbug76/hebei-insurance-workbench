@@ -1,0 +1,71 @@
+{
+  "schema_id": "c3_county_premium",
+  "name": "C3 县支机构保费收入月报（宽表）",
+  "kind": "wide",
+  "priority": 60,
+  "header_row": [
+    2,
+    3,
+    4
+  ],
+  "sheets": {
+    "include": [
+      "县支机构"
+    ],
+    "exclude": [
+      "说明",
+      "封面"
+    ]
+  },
+  "column_map": {
+    "region": "地市",
+    "county": "区县",
+    "company_name": "机构名称"
+  },
+  "row_filter": {
+    "exclude_contains": {
+      "区县": [
+        "合计",
+        "小计"
+      ]
+    }
+  },
+  "category_columns": {
+    "全险种": {
+      "premium_cumulative": "整体 / 累计保费",
+      "premium_current": "整体 / 当期保费"
+    },
+    "车险": {
+      "premium_cumulative": "车险 / 累计保费",
+      "premium_current": "车险 / 当期保费"
+    },
+    "农险": {
+      "premium_cumulative": "农险 / 合计 / 累计保费",
+      "premium_current": "农险 / 合计 / 当期保费"
+    },
+    "非农非车险": {
+      "premium_cumulative": "非车非农合计 / 累计保费",
+      "premium_current": "非车非农合计 / 当期保费"
+    }
+  },
+  "match": {
+    "all_columns": [
+      "机构名称",
+      "区县"
+    ],
+    "min_columns": 10
+  },
+  "total_markers": [
+    "合计",
+    "全省",
+    "总计",
+    "小计"
+  ],
+  "month_source": "filename",
+  "add_province": true,
+  "topics": [
+    "county"
+  ],
+  "source": "seed",
+  "note": "行协 C3 表：县支按地市汇总，同时保留区县列用于县支专题分析；只有保费，没有赔款与同比。换月份只改文件名，规则不用动。"
+}

@@ -1,0 +1,12 @@
+# 车险承保分析器 · 运行依赖
+# 已在 Python 3.10 / pandas 2.0.3 环境验证
+pandas>=2.0,<3
+numpy>=1.24,<2
+openpyxl>=3.1,<4
+Flask>=2.3,<3
+
+# 可选：仅「重新打包 EXE」需要
+pyinstaller>=6.0,<7
+
+# 可选：仅「截图验证」需要（安装后还需 python -m playwright install chromium）
+playwright>=1.40

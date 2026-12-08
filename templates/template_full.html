@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2f4f">
+<title>河北财险单月全览</title>
+<style>
+:root{
+  --bg:#f2f4f7; --card:#ffffff; --ink:#16233a; --ink2:#5a6a80; --ink3:#8b98a9;
+  --line:#e3e8ef; --brand:#185fa5; --brand2:#0f6e56; --warn:#b45309;
+  --chip:#eaf1f9; --up:#c0392b; --down:#17795e; --r:12px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;
+  padding-bottom:calc(64px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:560px;margin:0 auto;padding:0 12px}
+header{
+  position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#0f2f4f,#154268);
+  color:#fff;padding:14px 0 12px;
+}
+header .wrap{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+h1{font-size:17px;font-weight:600;margin:0;letter-spacing:.5px}
+.sub{font-size:11.5px;opacity:.78;margin-top:3px}
+.month{
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:4px 10px;font-size:12px;white-space:nowrap
+}
+.filters{background:var(--card);border-bottom:1px solid var(--line);padding:10px 0}
+.filters .wrap{display:flex;gap:10px;align-items:center}
+select{
+  flex:1;appearance:none;background:#f7f9fc url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%235a6a80' stroke-width='1.4'/></svg>") no-repeat right 12px center;
+  border:1px solid var(--line);border-radius:10px;padding:9px 30px 9px 12px;font-size:14px;color:var(--ink)
+}
+.seg{display:flex;background:#eef2f7;border-radius:10px;padding:3px;gap:2px}
+.seg button{
+  border:0;background:transparent;padding:7px 8px;border-radius:8px;font-size:12.5px;
+  color:var(--ink2);font-family:inherit;white-space:nowrap
+}
+.seg button.on{background:#fff;color:var(--brand);font-weight:600;box-shadow:0 1px 2px rgba(16,37,66,.08)}
+.seg.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.seg.scroll::-webkit-scrollbar{display:none}
+main{padding:12px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.card h2{font-size:13px;font-weight:600;margin:0 0 10px;color:var(--ink2);letter-spacing:.3px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.kpi .k{font-size:11.5px;color:var(--ink3)}
+.kpi .v{font-size:21px;font-weight:600;margin-top:2px;letter-spacing:.3px}
+.kpi .v small{font-size:11px;font-weight:400;color:var(--ink3);margin-left:2px}
+.catcards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.catcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.catcard .t{font-size:12.5px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline}
+.catcard .t .r{font-size:11px;color:var(--ink3);font-weight:400}
+.catcard .v{font-size:17px;font-weight:600;margin-top:4px}
+.catcard .m{font-size:11.5px;color:var(--ink2);margin-top:3px;display:flex;gap:10px}
+.num-up{color:var(--up)} .num-dn{color:var(--down)}
+.dist .row{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:12px}
+.dist .lb{width:56px;color:var(--ink2);flex:none}
+.dist .bar{flex:1;height:9px;background:#eef2f7;border-radius:4px;overflow:hidden}
+.dist .bar i{display:block;height:100%;background:var(--brand);border-radius:4px}
+.dist .num{width:34px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.list .item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f3f7;cursor:pointer}
+.list .item:last-child{border-bottom:0}
+.item .nm{flex:1;min-width:0}
+.item .nm b{font-weight:500;font-size:13.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .nm span{font-size:11.5px;color:var(--ink3)}
+.rank{
+  width:26px;height:26px;border-radius:8px;background:var(--chip);color:var(--brand);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex:none
+}
+.rank.top{background:#e7f5ee;color:var(--brand2)}
+.share{font-variant-numeric:tabular-nums;font-size:13.5px;font-weight:600;text-align:right;min-width:62px}
+.share small{display:block;font-size:10.5px;color:var(--ink3);font-weight:400}
+.peer{padding:12px 0;border-bottom:1px solid #f0f3f7}
+.peer:last-child{border-bottom:0}
+.peer .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.peer .top b{font-size:14px;font-weight:600}
+.peer .top span{font-size:11.5px;color:var(--ink3)}
+.winbar{height:8px;border-radius:4px;background:#eef2f7;overflow:hidden;display:flex}
+.winbar i{display:block;height:100%}
+.winbar .l{background:#1d9e75}
+.winbar .b{background:#e3b04b}
+.winbar .e{background:#dfe5ec}
+.peer .nums{display:flex;gap:12px;margin-top:7px;font-size:11.5px;color:var(--ink2)}
+.peer .nums b{color:var(--ink);font-size:12.5px}
+.tag{display:inline-block;padding:2px 7px;border-radius:6px;background:var(--chip);color:var(--brand);font-size:11px;margin-left:4px;vertical-align:1px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:#f7f9fc;color:var(--ink2);font-weight:500;font-size:11.5px;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:8px 6px;border-bottom:1px solid #f2f5f9}
+td.n,th.n{text-align:right}
+tr.me td{background:#f2f8f4;font-weight:600;color:var(--brand2)}
+.searchbar{display:flex;gap:8px;margin-bottom:10px}
+.searchbar input{
+  flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;
+  font-family:inherit;background:#f7f9fc;color:var(--ink)
+}
+.btn{
+  border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;
+  font-size:12.5px;color:var(--brand);font-family:inherit;white-space:nowrap;cursor:pointer
+}
+.btn.ghost{background:transparent}
+.backrow{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.backrow b{font-size:15px}
+.nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.97);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);
+  backdrop-filter:saturate(180%) blur(8px)
+}
+.nav .wrap{display:flex;max-width:560px}
+.nav button{
+  flex:1;border:0;background:transparent;padding:9px 0 8px;font-size:11px;color:var(--ink3);
+  font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px
+}
+.nav button.on{color:var(--brand)}
+.nav svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+footer{color:var(--ink3);font-size:10.5px;text-align:center;padding:10px 12px 18px;line-height:1.6}
+.empty{color:var(--ink3);font-size:12.5px;text-align:center;padding:22px 0}
+.hint{font-size:11px;color:var(--ink3);margin-top:8px;line-height:1.5}
+.subseg{display:flex;gap:6px;margin-bottom:10px}
+.subseg button{
+  flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 0;
+  font-size:12.5px;color:var(--ink2);font-family:inherit
+}
+.subseg button.on{border-color:var(--brand);color:var(--brand);font-weight:600;background:#f2f7fd}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div>
+      <h1>河北财险单月全览</h1>
+      <div class="sub" id="subline">我司 国寿财险 · 全省/地市/县支</div>
+    </div>
+    <div class="month" id="monthChip">2026年10月</div>
+  </div>
+</header>
+
+<div class="filters" id="filterBar">
+  <div class="wrap">
+    <select id="citySel" style="display:none"></select>
+    <div class="seg scroll" id="typeSeg"></div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <div id="view"></div>
+    <footer id="foot"></footer>
+  </div>
+</main>
+
+<nav class="nav">
+  <div class="wrap" id="nav"></div>
+</nav>
+
+<script>
+const D = /*__DATA__*/;
+const CATS = [['all','整体'],['car','车险'],['agri','农险'],['noncar','非农非车'],['az','安责险']];
+const CTYPES = [['all','整体'],['car','车险'],['agri','农险'],['noncar','非农非车']];
+const NAV = [
+  ['ov','总览','M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5'],
+  ['pv','全省','M12 21c-5-4-8-7.5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 3.5-3 7-8 11z'],
+  ['ct','地市','M4 20V9l8-5 8 5v11M9 20v-6h6v6'],
+  ['cn','县支','M5 4h14v16H5zM9 9h6M9 13h4']
+];
+
+const state = {tab:'ov', type:'all', city:'all', subtab:'ov', detailCounty:null, drillCity:null, q:''};
+const $ = id => document.getElementById(id);
+const fmtW = v => Math.abs(v) >= 10000 ? (v/10000).toFixed(2)+'亿' : (v||0).toFixed(0)+'万';
+const pct = v => (v==null?'—':(v||0).toFixed(1)+'%');
+const catLabel = t => (CATS.concat(CTYPES)).find(x=>x[0]===t)[1];
+const yoyHtml = v => v==null ? '<span style="color:var(--ink3)">—</span>' :
+  `<span class="${v>=0?'num-up':'num-dn'}">${v>=0?'+':''}${(+v).toFixed(1)}%</span>`;
+
+/* 通用：数组按累计降序排名（并列取最好名次） */
+function rankOf(acc, i){
+  if(!(acc[i] > 0)) return null;
+  const v = acc[i]; let r = 1;
+  for(let k=0;k<acc.length;k++) if(acc[k] > v) r++;
+  return r;
+}
+function mkTable(comps, acc, yoy, meIdx, catName, q){
+  const total = acc.reduce((a,b)=>a+(b>0?b:0),0);
+  const rows = comps.map((c,i)=>({co:c, acc:acc[i]||0, yoy: yoy?yoy[i]:null, i}))
+    .filter(x=>x.acc>0).sort((a,b)=>b.acc-a.acc);
+  rows.forEach((x,k)=>{
+    x.rank = rankOf(acc, x.i);
+    x.share = total>0 ? x.acc/total*100 : 0;
+  });
+  const shown = q ? rows.filter(r=>r.co.includes(q)) : rows;
+  const meRow = rows.find(r=>r.i===meIdx);
+  const head = `<div class="card" style="padding:0;overflow:hidden">
+    <div style="padding:12px 14px 4px;display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font-size:14px">${catName}</b>
+      <span style="font-size:11px;color:var(--ink3)">大盘 ${fmtW(total)} · ${rows.length}家</span></div>
+    <div style="max-height:62vh;overflow:auto">
+    <table><thead><tr><th>公司</th><th class="n">累计</th><th class="n">份额</th><th class="n">同比</th><th class="n">排名</th></tr></thead>
+    <tbody id="tblBody">${shown.map(r=>`<tr class="${r.i===meIdx?'me':''}">
+      <td>${r.co}</td><td class="n">${r.acc.toFixed(1)}</td>
+      <td class="n">${r.share.toFixed(1)}%</td>
+      <td class="n">${yoyHtml(r.yoy)}</td><td class="n">${r.rank}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+  return {html: head, rows, meRow, total};
+}
+function csvBtn(rows, name){
+  const head = '公司,累计保费(万元),份额(%),同比(%),排名\n';
+  const body = rows.map(r=>`${r.co},${r.acc.toFixed(2)},${r.share.toFixed(2)},${r.yoy==null?'':r.yoy},${r.rank}`).join('\n');
+  const blob = new Blob(['\ufeff'+head+body], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${name}_${D.month}.csv`;
+  a.click();
+}
+
+/* ============ 总览 ============ */
+function viewOv(){
+  const p = D.pc, me = p.meIdx;
+  const sum = cat => p.acc[cat].reduce((a,b)=>a+(b>0?b:0),0);
+  const card = cat => {
+    const t = sum(cat), v = p.acc[cat][me]||0, s = t>0?v/t*100:0, r = rankOf(p.acc[cat], me);
+    const y = p.yoy[cat] ? p.yoy[cat][me] : null;
+    return `<div class="catcard"><div class="t">${catLabel(cat)}<span class="r">第${r||'—'}名</span></div>
+      <div class="v">${fmtW(v)}</div>
+      <div class="m"><span>份额 ${s.toFixed(1)}%</span><span>同比 ${y==null?'—':yoyHtml(y)}</span></div></div>`;
+  };
+  const tAll = sum('all'), vAll = p.acc['all'][me]||0;
+  const rankAll = rankOf(p.acc['all'], me);
+  const yoyAll = p.yoy['all'] ? p.yoy['all'][me] : null;
+
+  // 对手对比（全省·整体）
+  const peers = Object.entries(p.peers);
+  const pRows = [{co:D.me, me:1, v:vAll}].concat(
+    peers.map(([nm,i])=>({co:nm, v:p.acc['all'][i]||0})));
+  pRows.sort((a,b)=>b.v-a.v);
+  const maxV = Math.max(...pRows.map(x=>x.v),1);
+
+  return `
+  <div class="kpis">
+    <div class="kpi"><div class="k">我司累计保费（整体）</div><div class="v">${fmtW(vAll)}</div></div>
+    <div class="kpi"><div class="k">全省市场份额</div><div class="v">${(tAll>0?vAll/tAll*100:0).toFixed(1)}<small>%</small></div></div>
+    <div class="kpi"><div class="k">省内排名</div><div class="v">${rankAll||'—'}<small>/ ${p.acc['all'].filter(x=>x>0).length}家</small></div></div>
+    <div class="kpi"><div class="k">累计同比</div><div class="v">${yoyAll==null?'—':`<span class="${yoyAll>=0?'num-up':'num-dn'}">${yoyAll>=0?'+':''}${(+yoyAll).toFixed(1)}%</span>`}</div></div>
+  </div>
+  <div class="card" style="margin-top:10px"><h2>分类情况（全省累计）</h2>
+    <div class="catcards">${card('car')}${card('agri')}${card('noncar')}${card('az')}</div>
+    <div class="hint">非农非车＝总保费−车险−农险；安责险为责任险子项（C1 表）。</div>
+  </div>
+  <div class="card"><h2>主要对手 · 全省整体份额</h2>
+    ${pRows.map(x=>`<div class="dist"><div class="row">
+      <div class="lb" style="width:92px;font-size:12px;${x.me?'color:var(--brand2);font-weight:600':''}">${x.me?'★我司·':''}${x.co}</div>
+      <div class="bar"><i style="width:${x.v/maxV*100}%;${x.me?'background:var(--brand2)':''}"></i></div>
+      <div class="num" style="width:58px">${tAll>0?(x.v/tAll*100).toFixed(1):'0.0'}%</div>
+    </div></div>`).join('')}
+  </div>`;
+}
+
+/* ============ 全省 ============ */
+function viewPv(){
+  const p = D.pc, cat = state.type;
+  const t = p.acc[cat].reduce((a,b)=>a+(b>0?b:0),0);
+  const me = p.meIdx, v = p.acc[cat][me]||0;
+  const r = rankOf(p.acc[cat], me);
+  const y = p.yoy[cat] ? p.yoy[cat][me] : null;
+  const cur = p.cur[cat][me]||0;
+  const {html, rows} = mkTable(p.comps, p.acc[cat], p.yoy[cat], me, `全省 · ${catLabel(cat)} 累计排名`, state.q);
+  return `
+  <div class="kpis">
+    <div class="kpi"><div class="k">全省大盘</div><div class="v">${fmtW(t)}</div></div>
+    <div class="kpi"><div class="k">我司累计</div><div class="v">${fmtW(v)}</div></div>
+    <div class="kpi"><div class="k">我司份额 / 排名</div><div class="v">${t>0?(v/t*100).toFixed(1):'0.0'}<small>%</small> · 第${r||'—'}名</div></div>
+    <div class="kpi"><div class="k">当月 / 同比</div><div class="v" style="font-size:15px">${fmtW(cur)} <small>累计</small> ${y==null?'':yoyHtml(y)}</div></div>
+  </div>
+  <div class="searchbar" style="margin-top:10px">
+    <input id="qInput" placeholder="搜索公司名称">
+    <button class="btn" id="csvBtn">导出</button>
+  </div>
+  ${html}`;
+}
+function bindPv(){
+  const inp = $('qInput');
+  if(inp) inp.oninput = e => {
+    state.q = e.target.value;
+    const q = state.q.trim();
+    const p = D.pc, cat = state.type;
+    const t = p.acc[cat].reduce((a,b)=>a+(b>0?b:0),0);
+    const rows = p.comps.map((c,i)=>({co:c, acc:p.acc[cat][i]||0, yoy:p.yoy[cat]?p.yoy[cat][i]:null, i}))
+      .filter(x=>x.acc>0).sort((a,b)=>b.acc-a.acc);
+    rows.forEach(x=>{x.rank=rankOf(p.acc[cat],x.i); x.share=t>0?x.acc/t*100:0;});
+    const shown = q ? rows.filter(r=>r.co.includes(q)) : rows;
+    const tb = $('tblBody');
+    if(tb) tb.innerHTML = shown.map(r=>`<tr class="${r.i===p.meIdx?'me':''}">
+      <td>${r.co}</td><td class="n">${r.acc.toFixed(1)}</td>
+      <td class="n">${r.share.toFixed(1)}%</td>
+      <td class="n">${yoyHtml(r.yoy)}</td><td class="n">${r.rank}</td></tr>`).join('');
+  };
+  const btn = $('csvBtn');
+  if(btn) btn.onclick = () => {
+    const p = D.pc, cat = state.type;
+    const t = p.acc[cat].reduce((a,b)=>a+(b>0?b:0),0);
+    const rows = p.comps.map((c,i)=>({co:c, acc:p.acc[cat][i]||0, yoy:p.yoy[cat]?p.yoy[cat][i]:null, i}))
+      .filter(x=>x.acc>0).sort((a,b)=>b.acc-a.acc);
+    rows.forEach(x=>{x.rank=rankOf(p.acc[cat],x.i); x.share=t>0?x.acc/t*100:0;});
+    csvBtn(rows, `全省_${catLabel(cat)}`);
+  };
+}
+
+/* ============ 地市 ============ */
+function viewCt(){
+  const c = D.cc, cat = state.type;
+  if(state.drillCity !== null){
+    const ci = state.drillCity;
+    const acc = c.acc[cat][ci], cur = c.cur[cat][ci], yoy = c.yoy[cat] ? c.yoy[cat][ci] : null;
+    const t = acc.reduce((a,b)=>a+(b>0?b:0),0);
+    const me = c.meIdx, v = acc[me]||0, r = rankOf(acc, me);
+    const y = yoy ? yoy[me] : null;
+    const {html, rows} = mkTable(c.comps, acc, yoy, me, `${c.cities[ci]} · ${catLabel(cat)} 累计排名`, state.q);
+    return `
+    <div class="backrow"><button class="btn ghost" id="backBtn">‹ 返回地市列表</button>
+      <b>${c.cities[ci]}</b></div>
+    <div class="kpis">
+      <div class="kpi"><div class="k">全市大盘</div><div class="v">${fmtW(t)}</div></div>
+      <div class="kpi"><div class="k">我司累计</div><div class="v">${fmtW(v)}</div></div>
+      <div class="kpi"><div class="k">我司份额 / 排名</div><div class="v">${t>0?(v/t*100).toFixed(1):'0.0'}<small>%</small> · 第${r||'—'}名</div></div>
+      <div class="kpi"><div class="k">当月 / 同比</div><div class="v" style="font-size:15px">${fmtW(cur[me]||0)} ${y==null?'':yoyHtml(y)}</div></div>
+    </div>
+    <div class="searchbar" style="margin-top:10px">
+      <input id="qInput" placeholder="搜索公司名称">
+      <button class="btn" id="csvBtn">导出</button>
+    </div>
+    ${html}`;
+  }
+  // 城市列表
+  const items = c.cities.map((nm,ci)=>{
+    const acc = c.acc[cat][ci];
+    const t = acc.reduce((a,b)=>a+(b>0?b:0),0);
+    const me = c.meIdx, v = acc[me]||0, r = rankOf(acc, me);
+    const s = t>0?v/t*100:0;
+    const peerBest = Object.entries(c.peers).map(([lbl,i])=>({lbl, v:acc[i]||0}))
+      .sort((a,b)=>b.v-a.v)[0];
+    return `<div class="item" data-ci="${ci}">
+      <div class="rank ${r&&r<=3?'top':''}">${r||'-'}</div>
+      <div class="nm"><b>${nm}</b><span>大盘 ${fmtW(t)} · 首位 ${peerBest?peerBest.lbl+' '+fmtW(peerBest.v):'—'}</span></div>
+      <div class="share">${s.toFixed(1)}%<small>我司 ${fmtW(v)}</small></div>
+    </div>`;
+  }).join('');
+  return `<div class="card"><h2>各地市 · ${catLabel(cat)}（点开看公司明细）</h2>
+    <div class="list">${items}</div>
+    <div class="hint">角标数字＝我司在该市的累计排名。</div></div>`;
+}
+function bindCt(){
+  const back = $('backBtn');
+  if(back) back.onclick = () => { state.drillCity=null; state.q=''; render(); };
+  document.querySelectorAll('#view .item[data-ci]').forEach(el=>{
+    el.onclick = () => { state.drillCity=+el.dataset.ci; state.q=''; render(); window.scrollTo({top:0}); };
+  });
+  const inp = $('qInput');
+  if(inp) inp.oninput = e => {
+    state.q = e.target.value;
+    const q = state.q.trim();
+    const c = D.cc, cat = state.type, ci = state.drillCity;
+    if(ci===null) return;
+    const acc = c.acc[cat][ci], yoy = c.yoy[cat]?c.yoy[cat][ci]:null;
+    const t = acc.reduce((a,b)=>a+(b>0?b:0),0);
+    const rows = c.comps.map((co,i)=>({co, acc:acc[i]||0, yoy:yoy?yoy[i]:null, i}))
+      .filter(x=>x.acc>0).sort((a,b)=>b.acc-a.acc);
+    rows.forEach(x=>{x.rank=rankOf(acc,x.i); x.share=t>0?x.acc/t*100:0;});
+    const shown = q ? rows.filter(r=>r.co.includes(q)) : rows;
+    const tb = $('tblBody');
+    if(tb) tb.innerHTML = shown.map(r=>`<tr class="${r.i===c.meIdx?'me':''}">
+      <td>${r.co}</td><td class="n">${r.acc.toFixed(1)}</td>
+      <td class="n">${r.share.toFixed(1)}%</td>
+      <td class="n">${yoyHtml(r.yoy)}</td><td class="n">${r.rank}</td></tr>`).join('');
+  };
+  const btn = $('csvBtn');
+  if(btn) btn.onclick = () => {
+    const c = D.cc, cat = state.type, ci = state.drillCity;
+    if(ci===null) return;
+    const acc = c.acc[cat][ci], yoy = c.yoy[cat]?c.yoy[cat][ci]:null;
+    const t = acc.reduce((a,b)=>a+(b>0?b:0),0);
+    const rows = c.comps.map((co,i)=>({co, acc:acc[i]||0, yoy:yoy?yoy[i]:null, i}))
+      .filter(x=>x.acc>0).sort((a,b)=>b.acc-a.acc);
+    rows.forEach(x=>{x.rank=rankOf(acc,x.i); x.share=t>0?x.acc/t*100:0;});
+    csvBtn(rows, `${c.cities[ci]}_${catLabel(cat)}`);
+  };
+}
+
+/* ============ 县支 ============ */
+function countiesIn(city){ return D.counties.map((x,i)=>({...x,i})).filter(x=>city==='all'||x.c===+city); }
+function stat(cid,type){ return D.stats[type+'|'+cid] || null; }
+
+function viewCn(){
+  const type = state.type === 'az' ? 'all' : state.type;
+  if(state.subtab==='ov'){
+    const list = countiesIn(state.city);
+    const rows = list.map(x=>({...x, s: stat(x.i, type)})).filter(x=>x.s);
+    const has = rows.filter(x=>x.s.m>0);
+    const ranked = has.filter(x=>x.s.r).map(x=>x.s.r).sort((a,b)=>a-b);
+    const med = ranked.length ? ranked[Math.floor((ranked.length-1)/2)] : '—';
+    const top3 = has.filter(x=>x.s.r && x.s.r<=3).length;
+    const buckets = [
+      ['第1名', has.filter(x=>x.s.r===1).length],
+      ['第2-3名', has.filter(x=>x.s.r>1&&x.s.r<=3).length],
+      ['第4-5名', has.filter(x=>x.s.r>3&&x.s.r<=5).length],
+      ['第6-10名', has.filter(x=>x.s.r>5&&x.s.r<=10).length],
+      ['10名以后', has.filter(x=>x.s.r>10).length],
+      ['暂未进入', rows.length-has.length]
+    ];
+    const maxB = Math.max(...buckets.map(b=>b[1]),1);
+    const withBiz = has.slice().sort((a,b)=>b.s.s-a.s.s);
+    const best = withBiz.slice(0,5), worst = withBiz.slice(-5).reverse();
+    const peers = Object.keys(D.peers);
+    return `
+    <div class="subseg">
+      <button data-s="ov" class="on">概览</button>
+      <button data-s="rk">排名</button>
+      <button data-s="dt">明细</button>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="k">县区数</div><div class="v">${rows.length}<small>个</small></div></div>
+      <div class="kpi"><div class="k">我司有业务</div><div class="v">${has.length}<small>个</small></div></div>
+      <div class="kpi"><div class="k">进入前三</div><div class="v">${top3}<small>个</small></div></div>
+      <div class="kpi"><div class="k">中位排名</div><div class="v">${med==='—'?'—':med}<small>名</small></div></div>
+    </div>
+    <div class="card" style="margin-top:10px"><h2>排名分布（${catLabel(type)}）</h2>
+      <div class="dist">${buckets.map(([l,n])=>`
+        <div class="row"><div class="lb">${l}</div>
+          <div class="bar"><i style="width:${n/maxB*100}%"></i></div>
+          <div class="num">${n}</div></div>`).join('')}
+      </div>
+    </div>
+    <div class="card"><h2>对手对比 · 逐县胜负（${catLabel(type)}）</h2>
+      ${peers.map(nm=>{
+        const s = D.peers[nm][type];
+        if(!s) return '';
+        const total = Math.max(s.both,1);
+        const worst = (D.peers[nm].all && D.peers[nm].all.worst) || [];
+        return `<div class="peer">
+          <div class="top"><b>${nm}</b><span>${s.both}个县区可比</span></div>
+          <div class="winbar">
+            <i class="l" style="width:${s.lead/total*100}%"></i>
+            <i class="b" style="width:${s.behind/total*100}%"></i>
+            <i class="e" style="width:${s.same/total*100}%"></i>
+          </div>
+          <div class="nums">
+            <div>领先 <b>${s.lead}</b></div>
+            <div>落后 <b>${s.behind}</b></div>
+            <div>胜率 <b>${s.win}%</b></div>
+            <div>平均差 <b>${s.avg>0?'+':''}${s.avg}pp</b></div>
+          </div>
+          ${type==='all'&&worst.length?`<div class="hint">差距最大：${worst.map(w=>`${w.n}(${w.d>0?'+':''}${w.d}pp)`).join('、')}</div>`:''}
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="card"><h2>我司份额领先的县区</h2>
+      <div class="list">${best.length?best.map(x=>`
+        <div class="item"><div class="rank top">${x.s.r||'-'}</div>
+          <div class="nm"><b>${x.n}</b><span>${D.cities[x.c]} · 大盘 ${fmtW(x.s.t)}</span></div>
+          <div class="share">${pct(x.s.s)}<small>份额</small></div></div>`).join(''):'<div class="empty">暂无</div>'}
+      </div>
+    </div>
+    <div class="card"><h2>我司份额靠后的县区</h2>
+      <div class="list">${worst.length?worst.map(x=>`
+        <div class="item"><div class="rank">${x.s.r||'-'}</div>
+          <div class="nm"><b>${x.n}</b><span>${D.cities[x.c]} · 大盘 ${fmtW(x.s.t)}</span></div>
+          <div class="share">${pct(x.s.s)}<small>份额</small></div></div>`).join(''):'<div class="empty">暂无</div>'}
+      </div>
+      <div class="hint">仅统计我司有保费的县区；零业务县区不参与排名。C3 县支表不含安责险子项。</div>
+    </div>`;
+  }
+  if(state.subtab==='rk'){
+    const list = countiesIn(state.city).map(x=>({...x,s:stat(x.i,type)})).filter(x=>x.s)
+      .sort((a,b)=>b.s.t-a.s.t);
+    if(!list.length) return '<div class="empty">暂无数据</div>';
+    return `<div class="subseg">
+      <button data-s="ov">概览</button><button data-s="rk" class="on">排名</button><button data-s="dt">明细</button>
+    </div>
+    <div class="card"><h2>${catLabel(type)} · 县区排名（按大盘降序）</h2>
+    <div class="list">${list.map(x=>{
+      const lead = x.s.b[0] ? x.s.b[0][0]+' '+x.s.b[0][1]+'%' : '—';
+      return `<div class="item" style="cursor:default">
+        <div class="rank ${x.s.r&&x.s.r<=3?'top':''}">${x.s.r||'-'}</div>
+        <div class="nm"><b>${x.n}</b><span>${D.cities[x.c]} · 大盘 ${fmtW(x.s.t)} · ${x.s.c}家主体</span></div>
+        <div class="share">${pct(x.s.s)}<small>${lead}</small></div></div>`;
+    }).join('')}</div></div>`;
+  }
+  // 明细
+  const list = countiesIn(state.city).map(x=>({...x,s:stat(x.i,type)}));
+  if(!list.length) return '<div class="empty">暂无数据</div>';
+  if(state.detailCounty===null || !list.some(x=>x.i===state.detailCounty)) state.detailCounty = list[0].i;
+  const cid = state.detailCounty;
+  const c = D.counties[cid];
+  const base = {all:0, car:2, agri:4, noncar:6}[type];
+  const acc = D.vals[base], cur = D.vals[base+1];
+  const out = [];
+  for(let i=0;i<D.idx.county.length;i++){
+    if(D.idx.county[i]!==cid) continue;
+    const p = acc[i], cv = cur[i];
+    if(p<=0 && cv<=0) continue;
+    out.push({co:D.companies[D.idx.company[i]], acc:p, cur:cv});
+  }
+  const total = out.reduce((a,x)=>a+x.acc,0);
+  out.sort((a,b)=>b.acc-a.acc);
+  out.forEach((x,i)=>{ x.rank=i+1; x.share= total>0? x.acc/total*100:0; });
+  const q = state.q.trim();
+  const shown = q ? out.filter(r=>r.co.includes(q)) : out;
+  return `<div class="subseg">
+    <button data-s="ov">概览</button><button data-s="rk">排名</button><button data-s="dt" class="on">明细</button>
+  </div>
+  <div class="searchbar">
+    <select id="countySel">${list.map(x=>`<option value="${x.i}" ${x.i===cid?'selected':''}>${x.n}</option>`).join('')}</select>
+    <button class="btn" id="csvBtn">导出</button>
+  </div>
+  <div class="searchbar"><input id="qInput" placeholder="搜索公司名称" value="${q}"></div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="padding:12px 14px 4px"><b style="font-size:14px">${c.n}</b>
+      <span style="color:var(--ink3);font-size:11.5px"> · ${D.cities[c.c]} · 大盘 ${fmtW(total)} · ${out.length}家</span></div>
+    <div style="max-height:60vh;overflow:auto">
+    <table><thead><tr><th>公司</th><th class="n">累计</th><th class="n">份额</th><th class="n">排名</th></tr></thead>
+    <tbody>${shown.map(r=>`<tr class="${r.co===D.me?'me':''}">
+      <td>${r.co}</td><td class="n">${r.acc.toFixed(1)}</td>
+      <td class="n">${r.share.toFixed(1)}%</td><td class="n">${r.rank}</td></tr>`).join('')}
+    </tbody></table></div>
+  </div>
+  <div class="hint">单位：万元（累计保费）。份额＝本县该险种累计保费占比。</div>`;
+}
+function bindCn(){
+  document.querySelectorAll('#view .subseg button').forEach(b=>{
+    b.onclick = () => { state.subtab = b.dataset.s; state.q=''; render(); };
+  });
+  const sel = $('countySel');
+  if(sel) sel.onchange = () => { state.detailCounty = +sel.value; state.q=''; render(); };
+  const inp = $('qInput');
+  if(inp) inp.oninput = e => {
+    state.q = e.target.value;
+    const type = state.type === 'az' ? 'all' : state.type;
+    const base = {all:0, car:2, agri:4, noncar:6}[type];
+    const acc = D.vals[base], cur = D.vals[base+1];
+    const cid = state.detailCounty;
+    const out = [];
+    for(let i=0;i<D.idx.county.length;i++){
+      if(D.idx.county[i]!==cid) continue;
+      if(acc[i]<=0 && cur[i]<=0) continue;
+      out.push({co:D.companies[D.idx.company[i]], acc:acc[i]});
+    }
+    const total = out.reduce((a,x)=>a+x.acc,0);
+    out.sort((a,b)=>b.acc-a.acc);
+    out.forEach((x,i)=>{x.rank=i+1;x.share=total>0?x.acc/total*100:0;});
+    const q = state.q.trim();
+    const shown = q ? out.filter(r=>r.co.includes(q)) : out;
+    const tbody = document.querySelector('#view tbody');
+    if(tbody) tbody.innerHTML = shown.map(r=>`<tr class="${r.co===D.me?'me':''}">
+      <td>${r.co}</td><td class="n">${r.acc.toFixed(1)}</td>
+      <td class="n">${r.share.toFixed(1)}%</td><td class="n">${r.rank}</td></tr>`).join('');
+  };
+  const btn = $('csvBtn');
+  if(btn) btn.onclick = () => {
+    const type = state.type === 'az' ? 'all' : state.type;
+    const base = {all:0, car:2, agri:4, noncar:6}[type];
+    const acc = D.vals[base];
+    const cid = state.detailCounty;
+    const out = [];
+    for(let i=0;i<D.idx.county.length;i++){
+      if(D.idx.county[i]!==cid) continue;
+      if(acc[i]<=0) continue;
+      out.push({co:D.companies[D.idx.company[i]], acc:acc[i]});
+    }
+    const total = out.reduce((a,x)=>a+x.acc,0);
+    out.sort((a,b)=>b.acc-a.acc);
+    out.forEach((x,i)=>{x.rank=i+1;x.share=total>0?x.acc/total*100:0;});
+    csvBtn(out.map(r=>({co:r.co,acc:r.acc,share:r.share,yoy:null,rank:r.rank})),
+      `${D.counties[cid].n}_${catLabel(type)}`);
+  };
+}
+
+/* ============ 框架 ============ */
+function renderHead(){
+  $('monthChip').textContent = D.monthLabel;
+  $('subline').textContent = '我司 '+D.me+' · 全省/地市/县支';
+  $('foot').innerHTML = '数据来源：河北省保险行业协会 C1 分险种月报、C3 县支机构月报（'+D.monthLabel+'）<br>仅含当月数据 · 生成于 '+D.generatedAt+' · 仅供内部参阅';
+}
+function renderFilters(){
+  const cs = $('citySel');
+  const inCn = state.tab==='cn';
+  cs.style.display = inCn ? '' : 'none';
+  if(inCn){
+    cs.innerHTML = '<option value="all">全部地市（'+D.counties.length+'个县区）</option>' +
+      D.cities.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+    cs.value = state.city;
+    cs.onchange = () => { state.city = cs.value; state.detailCounty=null; render(); };
+  }
+  const cats = state.tab==='cn' ? CTYPES : CATS;
+  if(state.tab==='ov'){ $('typeSeg').style.display='none'; }
+  else{
+    $('typeSeg').style.display='';
+    $('typeSeg').innerHTML = cats.map(([k,l])=>
+      `<button data-t="${k}" class="${state.type===k?'on':''}">${l}</button>`).join('');
+    $('typeSeg').querySelectorAll('button').forEach(b=>{
+      b.onclick = () => { state.type = b.dataset.t; render(); };
+    });
+  }
+}
+function renderNav(){
+  $('nav').innerHTML = NAV.map(([k,l,p])=>
+    `<button data-k="${k}" class="${state.tab===k?'on':''}">
+      <svg viewBox="0 0 24 24"><path d="${p}"/></svg>${l}</button>`).join('');
+  $('nav').querySelectorAll('button').forEach(b=>{
+    b.onclick = () => {
+      state.tab = b.dataset.k;
+      if(state.tab!=='cn'){ state.subtab='ov'; }
+      if(state.tab==='cn' && state.type==='az') state.type='all';
+      if(state.tab==='pv'||state.tab==='ct'){ state.drillCity=null; }
+      state.q='';
+      render(); window.scrollTo({top:0,behavior:'smooth'});
+    };
+  });
+}
+function render(){
+  renderNav();
+  renderFilters();
+  const v = $('view');
+  if(state.tab==='ov') v.innerHTML = viewOv();
+  else if(state.tab==='pv'){ v.innerHTML = viewPv(); bindPv(); }
+  else if(state.tab==='ct'){ v.innerHTML = viewCt(); bindCt(); }
+  else { v.innerHTML = viewCn(); bindCn(); }
+}
+renderHead(); render();
+</script>
+</body>
+</html>

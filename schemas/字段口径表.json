@@ -1,0 +1,715 @@
+{
+  "_meta": {
+    "版本": "1.3",
+    "生成日期": "2026-12-04",
+    "最后修改": "2026-12-05 10:25 WorkBuddy 工作台轨（采纳千问 SC-6：C1 合计行字段不对称 + 件数按险种分列 + 起保件数显式占位）",
+    "来源": "从 _claims_deep_data.json 真实字段反推，非凭空设计",
+    "用途": "统一三方对字段含义的认知，防止同名不同义导致的数据混用",
+    "角色": "三方唯一字段口径登记表；千问侧映射表并入本文件后不另存独立副本",
+    "配套": [
+      "字段别名表.json",
+      "golden基准数.json",
+      "千问映射表已并入本表（原表停止维护）",
+      "v1.2 已由千问实测核验通过（MD5 83a0aebdd9411eaa038aa1ee83612ccc）；v1.3 为 SC-6 采纳增量"
+    ]
+  },
+  "量纲约定": {
+    "决议": "千问转述的决议 #1/#2：金额统一万元、比率统一 0–1、差值用 _pp 百分数数值",
+    "金额": {
+      "约定": "canonical 入库统一万元；源表元值 ÷1e4 在 extract 层完成并断言",
+      "字段后缀": "_wan",
+      "现状": "channel.prem=万元、cartype_byco.prem=元、kinds.premium=元、c1.prem=万元，四种并存；生成器落地时统一"
+    },
+    "比率": {
+      "约定": "canonical 统一 0–1 小数",
+      "字段后缀": "_frac（报告层 pct() 格式化为百分数）",
+      "现状": "simple/mature/conv_rate/freq 已为 0–1 小数"
+    },
+    "差值": {
+      "约定": "百分点数值（pp），不是小数",
+      "字段后缀": "_pp",
+      "现状": "gap_pp、mature_yoy_pp 已符合"
+    },
+    "验收状态": {
+      "WB侧": "2026-12-04 已确认（回千问_policies口径确认_20261204.md 第四节）",
+      "果办侧": "知会/适配方，不参与约定制定与事前批准；生成器落地后按 _wan/_frac/_pp 后缀复算验收，不阻塞 v0.2 定稿",
+      "千问侧": "v0.2 草案按约定值写；生成器落地后按本表断言"
+    }
+  },
+  "并表规则": {
+    "唯一登记表": "schemas/字段口径表.json",
+    "不并存原则": "千问 cube/fcx/dash 字段映射表并入本文件后停止独立维护，引用统一指向本表",
+    "输入源": [
+      "千问侧 cube/fcx/dash 字段清单与命名冲突/语义分歧表",
+      "WB 侧 _claims_deep_data.json 真实字段与本表既有条目",
+      "千问 canonical_field_map_qwen_202610.json（MD5 2aab6d7846ed9bb34af4a2406072a4e5）"
+    ],
+    "结构映射": {
+      "千问侧字段名/路径": "跨轨字段映射[].千问侧字段",
+      "WB JSON 路径": "跨轨字段映射[].WB侧路径 + 字段字典",
+      "命名冲突": "歧义字段 + 跨轨字段映射[].分歧与裁决",
+      "单位/比率/差值": "量纲约定 + 字段别名表.json 命名规则"
+    },
+    "合并流程": [
+      "收到千问映射表原文或路径",
+      "逐字段对齐到 canonical 口径名与单位后缀",
+      "冲突项登记分歧与裁决，不删任何一方证据",
+      "本表版本+1并记录 before/after MD5",
+      "回签千问并停止对旧映射表的引用"
+    ],
+    "当前状态": "已完成并表：2026-12-04 并入千问 canonical_field_map_qwen_202610.json（七个顶层块全部保留）；千问侧停止独立维护，本表为唯一登记表"
+  },
+  "跨轨字段映射": [
+    {
+      "千问侧字段": "cube/dash 平台签单件数（平台 col7 为 0-based，即第8列）",
+      "canonical字段": "policy_cnt_signed",
+      "WB侧路径": "kinds.{险种}.companies.{公司}.policies",
+      "口径": "签单",
+      "单位": "件",
+      "状态": "已实测确认",
+      "证据": "人保商业 5,148,076 与源表精确相等；我司 618,753；回千问_policies口径确认_20261204.md"
+    },
+    {
+      "千问侧字段": "fcx 全量_投保* 本年度累计保单数",
+      "canonical字段": "policy_cnt_applied",
+      "WB侧路径": "cartype_byco.{险种}.{公司}.{车型}.policies",
+      "口径": "投保",
+      "单位": "件",
+      "状态": "已实测确认",
+      "证据": "我司商业 582,157；与签单差 36,596 件（5.9%）"
+    },
+    {
+      "千问侧字段": "fcx 全量_起保* 本年度累计保单数（千问草案值 636,004）",
+      "canonical字段": "policy_cnt_incepted",
+      "WB侧路径": "当前未提取，需生成器新增读取",
+      "口径": "起保",
+      "单位": "件",
+      "状态": "pending_extraction（显式占位，不删字段）",
+      "占位值": null,
+      "千问草案值": 636004,
+      "证据": "千问核验回执第四节：起保与平台签单差 0.27%，为四口径中最接近平台者；列入下一轮提取，不阻塞现行结论。回签千问_canonical并表回执_20261204.md 第五节",
+      "裁决": "canonical 写 null + status=pending_extraction，下一轮 WB 提取后填值；误用者立刻拿到 null 而非静默错值"
+    },
+    {
+      "千问侧字段": "C1 col22(交强)/col31(商业) 承保保单件数",
+      "canonical字段": "policy_cnt_underwritten_c1_jq / policy_cnt_underwritten_c1_sy（SC-6 起禁止单字段）",
+      "WB侧路径": "c1.company.{公司}.交强.policies（col22, 0-based）/ c1.company.{公司}.商业.policies（col31, 0-based）",
+      "口径": "承保（行协），按险种分列",
+      "单位": "件",
+      "状态": "已查证并填入实测值",
+      "实测值": {
+        "国寿交强": 634855,
+        "国寿商业": 604536,
+        "人保交强": 5938562,
+        "人保商业": 5149197,
+        "全省交强": 17449139,
+        "全省商业": 15026787
+      },
+      "列位来源": "claims_deep_build.py C1_COLS: 交强 policies=22 / 商业 policies=31",
+      "C1与平台件数差": {
+        "国寿交强": {
+          "C1": 634855,
+          "平台签单": 637737,
+          "差件": -2882,
+          "差pct": "-0.45%"
+        },
+        "国寿商业": {
+          "C1": 604536,
+          "平台签单": 618753,
+          "差件": -14217,
+          "差pct": "-2.30%"
+        },
+        "处置": "两套报送口径并列登记，不择一、不互相校正"
+      },
+      "纠错": "千问手中 139,702.84 是 c1.company.国寿财险.车险.prem（万元保费），不是件数；与行协 141,005 的 0.9% 差是保费口径差，与件数无关。千问已在核验回执第二节认领此错"
+    }
+  ],
+  "歧义字段": {
+    "policies": {
+      "警告": "同名不同义——实测确认三种口径并存，我司商业：签单618,753 / 投保582,157 / 承保另计，差5.9%",
+      "出现位置": [
+        {
+          "路径": "kinds.{险种}.companies.{公司}.policies",
+          "含义": "签单件数",
+          "别名建议": "policy_cnt_signed",
+          "单位": "件",
+          "源表": "平台运行表 公司地市--商业险/交强险，第8列(1-based)签单件数（我方COL=7为0-based）",
+          "实测": "人保商业5,148,076与源表精确相等；我司618,753"
+        },
+        {
+          "路径": "cartype_byco.{险种}.{公司}.{车型}.policies",
+          "含义": "投保件数（本年度累计保单数）",
+          "别名建议": "policy_cnt_applied",
+          "单位": "件",
+          "源表": "分车型/解包/全量_投保*.xlsx 第8列(1-based)",
+          "实测": "我司商业582,157"
+        },
+        {
+          "路径": "c1.{company|city}.{公司}.{险种}.policies",
+          "含义": "承保保单件数（行协口径）",
+          "别名建议": "policy_cnt_underwritten_c1",
+          "单位": "件",
+          "源表": "行协C1表 col22(交强)/col31(商业)"
+        }
+      ],
+      "未用字段": "全量_起保*.xlsx 的起保件数(policy_cnt_incepted)当前完全未提取，canonical需补"
+    },
+    "closed": {
+      "警告": "同名不同义——历史上多次导致跨表混用，必须在引用处标注来源",
+      "出现位置": [
+        {
+          "路径": "funnel.{险种}.{公司}.closed",
+          "含义": "平台运行表口径的结案件数（含零结案件）",
+          "别名建议": "closed_n_platform_incl_zero",
+          "单位": "件",
+          "源表": "IAHB_01 平台运行情况表"
+        },
+        {
+          "路径": "channel.{险种}.{公司}.{渠道}.closed",
+          "含义": "分车型立方体口径的结案件数（不含零结案件）",
+          "别名建议": "closed_n_fcx_excl_zero",
+          "单位": "件",
+          "源表": "分车型/解包/*.xlsx"
+        },
+        {
+          "路径": "cartype_byco.{险种}.{公司}.{车型}.closed",
+          "含义": "分车型立方体口径的结案件数（不含零结案件）",
+          "别名建议": "closed_n_fcx_excl_zero",
+          "单位": "件",
+          "源表": "分车型/解包/*.xlsx"
+        }
+      ],
+      "历史事故": [
+        "用平台结案件数当分车型结案件数算案均，导致案均偏差",
+        "用结案件数 vs 保费规模判小样本（211.62% 争议），正确应用结案件数"
+      ]
+    },
+    "prem": {
+      "警告": "同名不同义且量纲随层级变化——实测确认：channel 用万元，cartype_byco 用元，两者合计同为176.5亿但数值差1万倍。引用前必须确认单位",
+      "出现位置": [
+        {
+          "路径": "cartype_byco.{险种}.{公司}.{车型}.prem",
+          "含义": "分车型立方体保费",
+          "单位": "元（实测：人保六座以下 6,109,549,926 元 = 61 亿）",
+          "别名建议": "prem_yuan_fcx",
+          "展示换算": "÷1e4 得万元；÷1e8 得亿元"
+        },
+        {
+          "路径": "channel.{险种}.{公司}.{渠道}.prem",
+          "含义": "分渠道保费",
+          "单位": "万元（实测：人保专业代理 448,058 万元 = 44.8 亿）",
+          "别名建议": "prem_wan_channel",
+          "展示换算": "÷1e4 得亿元",
+          "交叉验证": "channel 商业各渠道合计 1,764,964 万元 = cartype_byco 商业合计 17,647,128,242 元 = 176.5 亿"
+        },
+        {
+          "路径": "kinds.{险种}.companies.{公司}.premium",
+          "含义": "平台运行表保费（注意键名是 premium 不是 prem）",
+          "单位": "元（实测：人保商业 9,741,234,955 元 = 97.4 亿）",
+          "别名建议": "prem_yuan_platform"
+        },
+        {
+          "路径": "c1.{company|city}.{公司}.{险种}.prem",
+          "含义": "行协 C1 表保费",
+          "单位": "万元（实测：人保车险 1,370,500 万元 = 137 亿）",
+          "别名建议": "prem_wan_c1"
+        }
+      ],
+      "历史事故": [
+        "曾出现万元值×100 后标成 pp 的整列错误（见手册 6.1 第7条）",
+        "channel(万元) 与 cartype_byco(元) 同名 prem，跨表相加会差 1 万倍"
+      ]
+    },
+    "lr": {
+      "含义": "赔付率（赔款÷保费）",
+      "出现位置": [
+        "channel.{险种}.*.lr",
+        "c1.*.sr"
+      ],
+      "别名建议": "lr_simple（简单赔付率，未折算满期）",
+      "注意": "与 mature（满期赔付率）不同口径，2×2 矩阵禁止混用"
+    },
+    "cycle_avg": {
+      "警告": "同名不同义——交强=全部正常结案、商业=≤1万元子集；直接对比会得出'商业显著长于交强'的错误结论（wb_mods2 已犯并修正）",
+      "出现位置": [
+        {
+          "路径": "kinds.交强.companies.{公司}.days_avg",
+          "含义": "全部正常结案支付周期",
+          "别名建议": "cycle_days_avg_normal",
+          "单位": "天",
+          "源表": "cube.jq col44",
+          "实测": "国寿 12.7446294534306"
+        },
+        {
+          "路径": "kinds.商业.companies.{公司}.days_avg_wan",
+          "含义": "≤1万元结案支付周期",
+          "别名建议": "cycle_days_avg_le10k",
+          "单位": "天",
+          "源表": "cube.sy col48",
+          "实测": "国寿 15.6856777396741"
+        },
+        {
+          "路径": "kinds.商业.companies.{公司}.days_avg_5k",
+          "含义": "≤5千元结案支付周期",
+          "别名建议": "cycle_days_avg_le5k",
+          "单位": "天",
+          "源表": "cube.sy col50",
+          "实测": "国寿 12.3195786015751"
+        }
+      ],
+      "处置": "WB 侧已按口径拆名，不改生产字段；canonical 层加别名映射，禁用裸名 cycle_avg 跨险种比较"
+    },
+    "派生率分母": {
+      "警告": "同名不同分母——WB 派生率统一以报案为分母，千问以立案/结案为分母；四例各自自洽但数值不可互换",
+      "四例": {
+        "结案率": {
+          "WB(÷报案)": 0.9159,
+          "千问(÷立案)": 0.9888,
+          "差pp": 7.29
+        },
+        "小额占比": {
+          "WB(÷实赔件数)": 0.686,
+          "千问(÷结案)": 0.552,
+          "差pp": 13.4
+        },
+        "未决率": {
+          "WB(÷报案)": 0.1284,
+          "千问(÷未决+结案)": 0.123,
+          "差pp": 0.54
+        },
+        "注销率": {
+          "WB(÷报案)": 0.0773,
+          "千问(÷立案)": 0.0835,
+          "差pp": 0.62
+        }
+      },
+      "处置": "canonical 强制 rate_<分子>_over_<分母>，禁用裸名；WB 侧 production 字段保留（已封版），通过别名层映射"
+    },
+    "c1.sr": {
+      "警告": "C1 车险合计行 sr=91.4 是交强+商业合并口径，与平台两险合计简单赔付率 83.2904 差 8.11pp；不可与单险种 sr 或平台口径直接比较",
+      "出现位置": [
+        {
+          "路径": "c1.company.{公司}.车险.sr",
+          "含义": "车险合计（交强+商业合并）简单赔付率",
+          "别名建议": "sr_c1_car_all_merged",
+          "单位": "%",
+          "caliber": "c1_car_all_merged",
+          "实测": "国寿 91.4"
+        },
+        {
+          "路径": "c1.company.{公司}.交强.sr",
+          "含义": "交强单险种简单赔付率",
+          "别名建议": "sr_c1_jq",
+          "单位": "%",
+          "实测": "国寿 88.09"
+        },
+        {
+          "路径": "c1.company.{公司}.商业.sr",
+          "含义": "商业单险种简单赔付率",
+          "别名建议": "sr_c1_sy",
+          "单位": "%",
+          "实测": "国寿 93.2"
+        }
+      ],
+      "处置": "引用 c1.sr 必须带 caliber；canonical 禁止裸名 sr 跨险种比较"
+    },
+    "合计行": {
+      "警告": "合计行字段集合可能与非合计行不对称，按合计行取件数会静默拿到 None",
+      "已知三例": [
+        "C3 每机构 184 行含 12 地市合计行（不剔除会翻倍）",
+        "平台表合计标签在块尾（误当块头→2× 假象）",
+        "C1 车险合计行有 prem/claims/paid/sr 但无 policies（SC-6）"
+      ],
+      "处置": "合计行取数字段必须显式校验存在性，缺失时报错而非返回 None；本表 known_gaps 与 SC-6 assertion 同步登记"
+    }
+  },
+  "字段字典": {
+    "kinds": {
+      "说明": "平台运行表分险种口径，prov_total_row 为全省合计所在行号",
+      "字段": {
+        "prov_total_row": "全省合计行号（实测=49）",
+        "companies": "各公司分险种指标",
+        "seg_names": "险种分段名称"
+      }
+    },
+    "cities": {
+      "说明": "地市级承保/续保指标",
+      "字段": {
+        "inquiry": "询价量",
+        "confirm": "成交确认量",
+        "conv_rate": "转化率",
+        "policies": "保单件数",
+        "renew_pol": "续保保单件数",
+        "renew_rate": "续保率",
+        "report_renew": "报案后续保",
+        "report_yoy": "报案同比"
+      }
+    },
+    "c1": {
+      "说明": "行协 C1 分险种表（简单赔付率口径）",
+      "字段": {
+        "prem": "保费（元）",
+        "claims": "赔案件数",
+        "paid": "赔款（元）",
+        "sr": "简单赔付率"
+      },
+      "已知坑": "read_only 模式 max_row 元数据失真，必须用 read_only=False 读取；车险为交强+商业合计行、无 policies，件数须按险种分列（SC-6）"
+    },
+    "funnel": {
+      "说明": "平台案件漏斗（结案件数为含零结口径）",
+      "字段": {
+        "report": "报案件数",
+        "register": "立案件数",
+        "close": "结案件数（含零结）",
+        "zero": "零结案件数",
+        "cancel": "注销件数",
+        "reg_rate": "报案→立案率",
+        "cancel_rate": "注销率",
+        "zero_rate": "零结率",
+        "paid_cnt": "有赔款结案件数",
+        "paid_from_report": "报案→有赔款件数"
+      }
+    },
+    "channel": {
+      "说明": "分渠道口径（结案件数为不含零结口径）",
+      "字段": {
+        "prem": "保费（元）",
+        "closed": "结案件数（不含零结）",
+        "paid": "赔款（元）",
+        "lr": "赔付率",
+        "case_avg": "案均赔款（元）",
+        "freq": "出险率",
+        "disc": "折扣率（签单保费÷基础保费，>100% 为加费）",
+        "pp": "与对标公司差（pp）"
+      }
+    },
+    "cartype_byco": {
+      "说明": "分车型立方体（按公司×车型，结案件数为不含零结口径）",
+      "字段": {
+        "prem": "保费（元）",
+        "policies": "保单件数",
+        "closed": "结案件数（不含零结）",
+        "paid": "赔款（元）",
+        "case_avg": "案均赔款（元）",
+        "close_intensity": "结案强度"
+      }
+    },
+    "factor": {
+      "说明": "对数分解（LMDI）逐次替代步骤",
+      "字段": {
+        "steps": "步骤列表",
+        "total": "总贡献",
+        "gap": "赔付率差"
+      }
+    },
+    "uplift": {
+      "说明": "改善空间与三因子归因",
+      "字段": {
+        "gap_pp": "差距（pp）",
+        "premium": "保费基数",
+        "total": "总空间",
+        "by_factor": "分因子",
+        "shares": "占比"
+      }
+    }
+  },
+  "千问映射表并表": {
+    "并表日期": "2026-12-04 17:56",
+    "来源文件": "canonical_field_map_qwen_202610.json",
+    "来源MD5": "2aab6d7846ed9bb34af4a2406072a4e5",
+    "来源SHA256前缀": "d787462daabef450",
+    "来源版本": "v1.0-20261204",
+    "来源顶层块": [
+      "_meta",
+      "alias_maps",
+      "source_columns_0based",
+      "semantic_conflicts",
+      "known_gaps",
+      "gate_refs",
+      "_meta_md5_note"
+    ],
+    "合并方式": "七个顶层块全部保留于本表同名/对应节点；MD5 由外部计算，不在 JSON 自身内嵌（避免自引用死循环）",
+    "千问自证": "别名与 canonical 等值全部通过；SC-1/SC-5 证据值与磁盘数据逐位一致；锚点覆盖 206 字段",
+    "WB复核": "逐块复核通过；SC-1 与 SC-5 证据值在 WB 数据上逐位一致；SC-4 发现千问把保费当件数，已在本表纠正并回执",
+    "后续增量": {
+      "v1.3": "2026-12-05 采纳千问核验回执建议 SC-6（合计行字段不对称）+ C1↔平台件数差登记 + policy_cnt_incepted 显式 pending 占位；千问 v1.2 核验全部通过（MD5 83a0aebdd9411eaa038aa1ee83612ccc）",
+      "千问定稿状态": "千问 canonical_field_map_qwen_202610.json 已转历史快照（2aab6d7846ed9bb3 留档），停止维护；唯一登记表为本表"
+    }
+  },
+  "源表列位_0based": {
+    "cube.jq": {
+      "inquiry_y": 2,
+      "inquiry_m": 3,
+      "confirm_y": 4,
+      "confirm_m": 5,
+      "q2c": 6,
+      "sign_n": 7,
+      "renew_n": 8,
+      "sign_n_yoy": 9,
+      "renew_rate": 10,
+      "claim_renew_n": 11,
+      "claim_n_last": 12,
+      "claim_renew_rate": 13,
+      "pv_renew_n": 14,
+      "pv_sign_n_yoy": 15,
+      "pv_renew_rate": 16,
+      "sign_prem": 17,
+      "sign_prem_last": 18,
+      "sign_prem_yoy": 19,
+      "matured_2025": 20,
+      "matured_2026": 21,
+      "new_n": 22,
+      "new_prem": 23,
+      "report_n": 24,
+      "case_n": 25,
+      "cancel_n": 26,
+      "closed_n": 27,
+      "normal_closed_n": 28,
+      "small_n": 29,
+      "zero_n": 30,
+      "closed_amt": 31,
+      "undecided_n": 32,
+      "undecided_amt": 33,
+      "avg_closed_amt": 34,
+      "claim_rate": 35,
+      "simple_lr": 36,
+      "undec_m_2025": 37,
+      "undec_m_2026": 38,
+      "dec_m_2025": 39,
+      "dec_m_2026": 40,
+      "matured_lr_2025": 41,
+      "matured_lr_2026": 42,
+      "cycle_sum": 43,
+      "cycle_avg": 44
+    },
+    "cube.sy": {
+      "inquiry_y": 2,
+      "inquiry_m": 3,
+      "confirm_y": 4,
+      "confirm_m": 5,
+      "q2c": 6,
+      "sign_n": 7,
+      "renew_n": 8,
+      "sign_n_yoy": 9,
+      "renew_rate": 10,
+      "claim_renew_n": 11,
+      "claim_n_last": 12,
+      "claim_renew_rate": 13,
+      "renew_n_eff": 14,
+      "sign_n_yoy_eff": 15,
+      "renew_rate_eff": 16,
+      "pv_renew_n": 17,
+      "pv_sign_n_yoy": 18,
+      "pv_renew_rate": 19,
+      "sign_prem": 20,
+      "sign_prem_last": 21,
+      "sign_prem_yoy": 22,
+      "matured_2025": 23,
+      "matured_2026": 24,
+      "new_n": 25,
+      "new_prem": 26,
+      "report_n": 27,
+      "case_n": 28,
+      "cancel_n": 29,
+      "closed_n": 30,
+      "normal_closed_n": 31,
+      "normal_10k_n": 32,
+      "normal_5k_n": 33,
+      "zero_n": 34,
+      "closed_amt": 35,
+      "undecided_n": 36,
+      "undecided_amt": 37,
+      "avg_closed_amt": 38,
+      "claim_rate": 39,
+      "simple_lr": 40,
+      "undec_m_2025": 41,
+      "undec_m_2026": 42,
+      "dec_m_2025": 43,
+      "dec_m_2026": 44,
+      "matured_lr_2025": 45,
+      "matured_lr_2026": 46,
+      "cycle_sum_10k": 47,
+      "cycle_avg_10k": 48,
+      "cycle_sum_5k": 49,
+      "cycle_avg_5k": 50
+    },
+    "_说明": "来自千问 source_columns_0based；列位基准 0-based（与 WB 一致）。已与 claims_deep_extract.py 的 COLS 交叉验证：cube.jq days_total=43/days_avg=44、cube.sy days_total_wan=47/days_avg_wan=48/days_total_5k=49/days_avg_5k=50 全部吻合"
+  },
+  "别名映射_千问侧": {
+    "cube.jq": {
+      "normal_closed_n": "closed_normal_cnt",
+      "small_n": "closed_normal_le2k_cnt",
+      "cycle_sum": "cycle_days_sum_normal",
+      "cycle_avg": "cycle_days_avg_normal"
+    },
+    "cube.sy": {
+      "normal_closed_n": "closed_normal_cnt",
+      "normal_10k_n": "closed_normal_le10k_cnt",
+      "normal_5k_n": "closed_normal_le5k_cnt",
+      "cycle_sum_10k": "cycle_days_sum_le10k",
+      "cycle_avg_10k": "cycle_days_avg_le10k",
+      "cycle_sum_5k": "cycle_days_sum_le5k",
+      "cycle_avg_5k": "cycle_days_avg_le5k"
+    },
+    "dash.pl_jq_prov": {
+      "normal_closed_n": "closed_normal_cnt",
+      "normal2k_n": "closed_normal_le2k_cnt",
+      "cycle_sum": "cycle_days_sum_normal",
+      "cycle_avg": "cycle_days_avg_normal"
+    },
+    "dash.pl_sy_prov": {
+      "normal_closed_n": "closed_normal_cnt",
+      "normal5k_n": "closed_normal_le5k_cnt",
+      "cycle_sum": "cycle_days_sum_le10k",
+      "cycle_avg": "cycle_days_avg_le10k",
+      "cycle5k_sum": "cycle_days_sum_le5k",
+      "cycle5k_avg": "cycle_days_avg_le5k"
+    },
+    "_方向": "旧名 → canonical 名（键=旧名，值=canonical）。取自千问生成后的真实 JSON，非手抄；与字段别名表.json 命名规则配套"
+  },
+  "语义冲突": [
+    {
+      "id": "SC-1",
+      "severity": "high",
+      "kind": "同名不同义",
+      "field": "cycle_avg",
+      "detail": "dash.pl_sy_prov.cycle_avg = ≤1万元子集；dash.pl_jq_prov.cycle_avg = 全部正常结案（源表仅一组）",
+      "resolution": "canonical 拆为 cycle_days_avg_le10k / cycle_days_avg_normal；旧名仅作兼容别名",
+      "evidence": {
+        "dash.pl_sy_prov.cycle_avg": 15.6856777396741,
+        "dash.pl_jq_prov.cycle_avg": 12.7446294534306
+      },
+      "already_caused": "wb_mods2 曾据两者写\"商业显著长于交强\"，口径不可比，已修正",
+      "WB裁决": "接受语义拆分为 cycle_days_avg_normal / _le10k / _le5k；但 WB 侧早已按口径拆名（交强 days_avg=全部正常结案、商业 days_avg_wan=≤1万元、days_avg_5k=≤5千元），仅后缀命名不同。不做生产字段改名（保护已封版报告 MD5），由 canonical 别名映射实现语义拆分",
+      "WB侧细节": {
+        "WB侧字段映射": {
+          "cycle_days_avg_normal": "kinds.交强.companies.{公司}.days_avg（cube.jq col44）",
+          "cycle_days_avg_le10k": "kinds.商业.companies.{公司}.days_avg_wan（cube.sy col48）",
+          "cycle_days_avg_le5k": "kinds.商业.companies.{公司}.days_avg_5k（cube.sy col50）"
+        },
+        "WB证据": "国寿交强 12.7446294534306 / 商业≤1万 15.6856777396741 / 商业≤5千 12.3195786015751，与千问证据逐位一致",
+        "历史误用": "wb_mods2 曾据两者写'商业显著长于交强'，口径不可比，已修正"
+      }
+    },
+    {
+      "id": "SC-2",
+      "severity": "high",
+      "kind": "同名不同分母（派生率）",
+      "fields": {
+        "结案率": {
+          "over_report": 0.9159,
+          "over_register": 0.9888
+        },
+        "注销率": {
+          "over_report": 0.0773,
+          "over_register": 0.0835
+        },
+        "小额占比": {
+          "over_paid": 0.686,
+          "over_closed": 0.552
+        },
+        "未决率": {
+          "over_report": 0.1284,
+          "over_stock": 0.123
+        }
+      },
+      "resolution": "canonical 禁止裸名，一律 rate_<分子>_over_<分母>",
+      "WB裁决": "接受强制 rate_<分子>_over_<分母> 命名。WB 派生率统一以报案为分母（funnel.cancel_rate / zero_rate / 结案率等），千问侧以立案/结案为分母；四例分母差异属系统性约定差异，不是算错",
+      "WB侧细节": {
+        "WB侧对应": {
+          "rate_closed_over_report": "funnel.close / funnel.report ≈ 0.9159",
+          "rate_cancel_over_report": "funnel.cancel / funnel.report ≈ 0.0773",
+          "rate_pending_over_report": "funnel.undecided_n / funnel.report ≈ 0.1284"
+        },
+        "落地": "canonical 禁止裸名 close_rate / cancel_rate / small_share / 未决率"
+      }
+    },
+    {
+      "id": "SC-3",
+      "severity": "high",
+      "kind": "跨表同名不同范围（金额单位）",
+      "detail": "WB 侧四种并存：kinds.premium=元、cartype_byco.prem=元、channel.prem=万元、c1.prem=万元",
+      "resolution": "canonical 一律万元 + _wan 后缀 + extract 层量级断言",
+      "WB裁决": "确认四种单位并存，已在'歧义字段.prem'登记；canonical 统一万元 + _wan 后缀 + extract 层量级断言。WB 同意但生产链保持原字段（展示层换算），不改已封版报告",
+      "WB侧细节": {
+        "WB侧四单位": "kinds.premium=元、cartype_byco.prem=元、channel.prem=万元、c1.prem=万元"
+      }
+    },
+    {
+      "id": "SC-4",
+      "severity": "mid",
+      "kind": "policies 四口径",
+      "fields": {
+        "policy_cnt_signed": 618753,
+        "policy_cnt_applied": 582222,
+        "policy_cnt_applied_std15": 582157,
+        "policy_cnt_incepted": null,
+        "policy_cnt_underwritten_c1": "WB 确认另计"
+      },
+      "detail": "签单 vs 投保 差 36,531 件(5.9%)；applied 与 WB std15 差 65 件 = 4 类非主流车种（特种车二挂车51/低速载货汽车14/五吨至十吨挂车0/电动摩托车0）",
+      "resolution": "四列并存；车种默认 std15，另存 full19",
+      "WB裁决": "千问手中 139,702.84 实为 c1.company.国寿财险.车险.prem（万元保费），不是件数；与行协 141,005 的 0.9% 差是保费口径差，与件数无关。policy_cnt_underwritten_c1 的真实件数字段在 WB 侧已存在",
+      "WB侧细节": {
+        "WB侧字段": "c1.company.{公司}.交强.policies（0-based col22）/ c1.company.{公司}.商业.policies（0-based col31）",
+        "列位来源": "claims_deep_build.py C1_COLS: 交强 policies=22 / 商业 policies=31",
+        "国寿实测": {
+          "交强": 634855,
+          "商业": 604536
+        },
+        "注意": "'车险'合计行无 policies 字段，仅交强/商业分项有；canonical 的 policy_cnt_underwritten_c1 应标注按险种分列，不宜给单一车险总数"
+      }
+    },
+    {
+      "id": "SC-5",
+      "severity": "mid",
+      "kind": "结案件数含/不含零结",
+      "fields": {
+        "closed_incl_zero_cnt": 85673,
+        "zero_closed_cnt": 16726,
+        "paid_cnt": 68947,
+        "fcx_closed_excl_zero_applied": 68606,
+        "fcx_closed_excl_zero_incepted": 68628
+      },
+      "resolution": "三字段并存 + caliber_warning；换算 分车型 ≈ 平台 − 零结（0.3–0.8% 系统正偏，非雄安）",
+      "WB裁决": "确认三口径并存，已在'歧义字段.closed'登记；WB funnel.close=含零结（国寿交强 85,673）、派生实赔（68,947）、cartype_byco/channel.closed=不含零结（千问值 68,606 投保 / 68,628 起保）",
+      "WB侧细节": {
+        "WB证据": "国寿交强 85,673 / 16,726 / 68,947，与千问逐位一致",
+        "落地": "canonical 三字段并存 + caliber_warning；换算关系 分车型 ≈ 平台 − 零结（0.3–0.8% 系统正偏，非雄安）"
+      }
+    },
+    {
+      "id": "SC-6",
+      "severity": "mid",
+      "kind": "合计行字段不对称（C1 车险为交强+商业合计行）",
+      "detail": "c1.company.{co}.车险 含 prem/claims/paid/sr 但无 policies；其 sr=91.4 为跨险种合并口径，与平台两险合计简单赔付率 83.29 差 8.11pp",
+      "resolution": "canonical 中 C1 件数按险种分列 policy_cnt_underwritten_c1_jq/_sy，禁止 policy_cnt_underwritten_c1 单字段；c1.sr 标 caliber=c1_car_all_merged",
+      "assertion": "合计行字段集合与非合计行不一致时显式报错，不得静默返回 None",
+      "evidence": {
+        "车险keys": [
+          "prem",
+          "claims",
+          "paid",
+          "sr"
+        ],
+        "车险sr": 91.4,
+        "车险paid_over_prem_pct": 91.4039,
+        "分险种加权sr_pct": 91.4039,
+        "平台两险合计简单赔付率_pct": 83.2904,
+        "差pp": 8.1096
+      },
+      "WB复核": "2026-12-05 实算逐位一致：c1.车险无 policies；91.4=分险种加权 91.4039；平台两险合计 83.2904%；差 8.1096pp≈千问 8.11pp。属同一合计行陷阱家族（C3 地市合计行、平台块尾合计标签、C1 车险合计行）",
+      "WB裁决": "采纳 SC-6 并入本表。C1 件数已按险种分列写入跨轨字段映射[3]；sr caliber 标 c1_car_all_merged；合计行取数显式报错要求已登记为 assertion。生产字段未改（合计行本无 policies，无需改）"
+    }
+  ],
+  "已知缺口": [
+    "dash.pl_sy_prov 缺 closed_normal_le10k_cnt（cube 有 48406）→ 建议 build_dash 补列",
+    "交强源表只有一组支付周期（无 ≤1万/≤5千 子集）→ canonical 勿为交强假造 le10k/le5k",
+    "cube.jq 比 cube.sy 少 renew_n_eff / renew_rate_eff / sign_n_yoy_eff（源表仅商业报送有效续保）",
+    "dash.pl_jq_prov.new_prem 与 cube 差 1.9e-06（取整路径，可忽略）"
+  ],
+  "闸门引用": [
+    "assert_names.py（第9道闸门：canonical 存在性/别名等值/跨文件同义同名/裸名禁用）",
+    "cl_verify.py（回源24 + 禁用7 + 更正语6 + 方向11 + 金额闸门5 + 占位符）",
+    "WB: schemas/字段口径表.json（含 policies 歧义）→ 待并表，避免两份清单"
+  ]
+}
